@@ -1,0 +1,353 @@
+import { useQuery } from '@tanstack/react-query';
+import { Filter, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { useSearchParams } from 'react-router-dom';
+import {
+  Breadcrumbs,
+  Button,
+  Card,
+  CardSkeleton,
+  EmptyState,
+  ErrorState,
+  Input,
+  PageLayout,
+  Pagination,
+  ProductCard,
+  Select,
+} from '@/components';
+import { AdSlotWrapper } from '@/components/AdSlotWrapper';
+import { useCart } from '@/hooks/useCart';
+import { useDebounce } from '@/hooks/useDebounce';
+import { useToast } from '@/hooks/useToast';
+import {
+  fetchBrands,
+  fetchCategories,
+  fetchManufacturers,
+  fetchProducts,
+  mapProductToCard,
+} from '@/services/publicApi';
+
+const SCALE_OPTIONS = [
+  { label: '1:18 Scale', value: '1:18' },
+  { label: '1:24 Scale', value: '1:24' },
+  { label: '1:43 Scale', value: '1:43' },
+  { label: '1:64 Scale', value: '1:64' },
+];
+
+const CONDITION_OPTIONS = [
+  { label: 'New', value: 'New' },
+  { label: 'Mint Boxed', value: 'Mint Boxed' },
+  { label: 'Pre-Owned', value: 'Pre-Owned' },
+  { label: 'Limited Edition', value: 'Limited Edition' },
+];
+
+const SORT_OPTIONS = [
+  { label: 'Newest', value: 'newest' },
+  { label: 'Price: Low to High', value: 'price_asc' },
+  { label: 'Price: High to Low', value: 'price_desc' },
+  { label: 'Most Popular', value: 'popular' },
+  { label: 'Best Rated', value: 'rating' },
+];
+
+export function ShopPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { addItem, toggleWishlist, wishlistIds } = useCart();
+  const { showToast } = useToast();
+
+  const urlQuery = searchParams.get('q') ?? '';
+  const [searchInput, setSearchInput] = useState(urlQuery);
+  const debouncedSearch = useDebounce(searchInput, 350);
+
+  useEffect(() => {
+    setSearchInput(urlQuery);
+  }, [urlQuery]);
+
+  useEffect(() => {
+    if (debouncedSearch === urlQuery) return;
+    const next = new URLSearchParams(searchParams);
+    if (debouncedSearch.trim()) {
+      next.set('q', debouncedSearch.trim());
+    } else {
+      next.delete('q');
+    }
+    next.set('page', '1');
+    setSearchParams(next, { replace: true });
+  }, [debouncedSearch, urlQuery, searchParams, setSearchParams]);
+
+  const category = searchParams.get('category') ?? '';
+  const brand = searchParams.get('brand') ?? '';
+  const manufacturer = searchParams.get('manufacturer') ?? '';
+  const scale = searchParams.get('scale') ?? '';
+  const condition = searchParams.get('condition') ?? '';
+  const inStock = searchParams.get('inStock') ?? '';
+  const minPrice = searchParams.get('minPrice') ?? '';
+  const maxPrice = searchParams.get('maxPrice') ?? '';
+  const sort = searchParams.get('sort') ?? 'newest';
+  const page = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
+
+  const updateParam = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key !== 'page') next.set('page', '1');
+    setSearchParams(next);
+  };
+
+  const resetFilters = () => {
+    setSearchInput('');
+    setSearchParams({});
+  };
+
+  const categoriesQuery = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
+  const brandsQuery = useQuery({ queryKey: ['brands'], queryFn: fetchBrands });
+  const mfgQuery = useQuery({ queryKey: ['manufacturers'], queryFn: fetchManufacturers });
+
+  const productsQuery = useQuery({
+    queryKey: [
+      'products',
+      {
+        q: urlQuery,
+        category,
+        brand,
+        manufacturer,
+        scale,
+        condition,
+        inStock,
+        minPrice,
+        maxPrice,
+        sort,
+        page,
+      },
+    ],
+    queryFn: () =>
+      fetchProducts({
+        q: urlQuery || undefined,
+        category: category || undefined,
+        brand: brand || undefined,
+        manufacturer: manufacturer || undefined,
+        scale: scale || undefined,
+        condition: condition || undefined,
+        inStock: inStock || undefined,
+        minPrice: minPrice || undefined,
+        maxPrice: maxPrice || undefined,
+        sort,
+        page,
+        limit: 9,
+      }),
+  });
+
+  return (
+    <>
+      <Helmet>
+        <title>Explore Our Mini Car Collection | Mini Car World</title>
+        <meta
+          name="description"
+          content="Filter collectible miniature die-cast cars by scale, brand, manufacturer, condition, and LKR price range."
+        />
+      </Helmet>
+
+      <PageLayout>
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Mini Car Shop' }]} />
+
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-display text-3xl font-extrabold text-charcoal">
+              Explore Our Mini Car Collection
+            </h1>
+            <p className="mt-1.5 text-sm text-charcoal/70">
+              Server-side filtered die-cast scale models priced in Sri Lankan Rupees (LKR).
+            </p>
+          </div>
+          <div className="w-full sm:w-56">
+            <Select
+              label="Sort by"
+              value={sort}
+              onChange={(e) => updateParam('sort', e.target.value)}
+              options={SORT_OPTIONS}
+            />
+          </div>
+        </div>
+
+        <AdSlotWrapper slotKey="shop_above_grid" />
+
+        <div className="grid gap-8 lg:grid-cols-12">
+          {/* Sidebar Filters */}
+          <aside className="lg:col-span-3 space-y-6">
+            <Card padding="md">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+                  <Filter className="h-4 w-4 text-neonPinkText" aria-hidden="true" />
+                  Filters
+                </h2>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-neonPinkText hover:underline"
+                >
+                  <RotateCcw className="h-3 w-3" /> Reset
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <Input
+                  label="Search models"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Porsche, GT-R, 1:18..."
+                />
+
+                <Select
+                  label="Category"
+                  value={category}
+                  onChange={(e) => updateParam('category', e.target.value)}
+                  placeholderOption="All Categories"
+                  options={(categoriesQuery.data ?? []).map((c) => ({
+                    label: c.name,
+                    value: c.slug,
+                  }))}
+                />
+
+                <Select
+                  label="Vehicle Manufacturer"
+                  value={manufacturer}
+                  onChange={(e) => updateParam('manufacturer', e.target.value)}
+                  placeholderOption="All Manufacturers"
+                  options={(mfgQuery.data ?? []).map((m) => ({
+                    label: m.name,
+                    value: m.slug,
+                  }))}
+                />
+
+                <Select
+                  label="Die-Cast Brand"
+                  value={brand}
+                  onChange={(e) => updateParam('brand', e.target.value)}
+                  placeholderOption="All Brands"
+                  options={(brandsQuery.data ?? []).map((b) => ({
+                    label: b.name,
+                    value: b.slug,
+                  }))}
+                />
+
+                <Select
+                  label="Scale"
+                  value={scale}
+                  onChange={(e) => updateParam('scale', e.target.value)}
+                  placeholderOption="All Scales"
+                  options={SCALE_OPTIONS}
+                />
+
+                <Select
+                  label="Condition"
+                  value={condition}
+                  onChange={(e) => updateParam('condition', e.target.value)}
+                  placeholderOption="Any Condition"
+                  options={CONDITION_OPTIONS}
+                />
+
+                <Select
+                  label="Availability"
+                  value={inStock}
+                  onChange={(e) => updateParam('inStock', e.target.value)}
+                  placeholderOption="All Items"
+                  options={[
+                    { label: 'In Stock Only', value: 'true' },
+                    { label: 'Out of Stock', value: 'false' },
+                  ]}
+                />
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    label="Min LKR"
+                    type="number"
+                    min={0}
+                    value={minPrice}
+                    onChange={(e) => updateParam('minPrice', e.target.value)}
+                    placeholder="0"
+                  />
+                  <Input
+                    label="Max LKR"
+                    type="number"
+                    min={0}
+                    value={maxPrice}
+                    onChange={(e) => updateParam('maxPrice', e.target.value)}
+                    placeholder="100000"
+                  />
+                </div>
+              </div>
+            </Card>
+
+            <div className="hidden lg:block">
+              <AdSlotWrapper slotKey="shop_sidebar" variant="sidebar" fallbackMinHeight={250} />
+            </div>
+          </aside>
+
+          {/* Product Grid */}
+          <div className="min-w-0 lg:col-span-9">
+            {productsQuery.isLoading ? (
+              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <CardSkeleton key={n} />
+                ))}
+              </div>
+            ) : productsQuery.isError ? (
+              <ErrorState
+                message="Unable to load miniature cars from the server."
+                onRetry={() => void productsQuery.refetch()}
+              />
+            ) : !productsQuery.data?.items.length ? (
+              <EmptyState
+                title="No matching miniature cars"
+                description="Try adjusting your scale, manufacturer, or LKR price filters."
+                actionLabel="Clear All Filters"
+                onAction={resetFilters}
+              />
+            ) : (
+              <>
+                <p className="mb-4 text-xs font-medium text-charcoal/65">
+                  Showing {productsQuery.data.items.length} of{' '}
+                  {productsQuery.data.meta?.totalItems ?? productsQuery.data.items.length} models
+                </p>
+                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                  {productsQuery.data.items.map((item) => {
+                    const card = mapProductToCard(item);
+                    return (
+                      <ProductCard
+                        key={card.id}
+                        product={card}
+                        isWishlisted={wishlistIds.includes(card.id)}
+                        onAddToCart={(p) => {
+                          addItem(p.id, 1);
+                          showToast({
+                            variant: 'success',
+                            title: 'Added to Cart',
+                            description: p.name,
+                          });
+                        }}
+                        onToggleWishlist={(p) => toggleWishlist(p.id)}
+                      />
+                    );
+                  })}
+                </div>
+                <Pagination
+                  page={productsQuery.data.meta?.page ?? page}
+                  totalPages={productsQuery.data.meta?.totalPages ?? 1}
+                  onPageChange={(nextPage) => updateParam('page', String(nextPage))}
+                />
+              </>
+            )}
+
+            <div className="mt-8 flex justify-center">
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                Clear Filters
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <AdSlotWrapper slotKey="shop_bottom" />
+      </PageLayout>
+    </>
+  );
+}
