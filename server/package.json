@@ -13,7 +13,8 @@
     "format:check": "prettier --check \"src/**/*.ts\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx src/seeds/runSeed.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

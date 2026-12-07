@@ -1,9 +1,14 @@
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
+import { seedDatabase } from './seeds/seedDatabase.js';
 
 async function bootstrap(): Promise<void> {
   await connectDB();
+  if (env.USE_IN_MEMORY_DB && env.NODE_ENV === 'development') {
+    await seedDatabase();
+    console.info('[Seed] In-memory development database seeded.');
+  }
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {

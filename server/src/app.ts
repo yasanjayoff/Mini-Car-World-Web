@@ -6,6 +6,7 @@ import { getDbHealth } from './config/db.js';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { mongoSanitizeMiddleware } from './middleware/sanitize.js';
+import { publicRouter } from './routes/public.routes.js';
 import { sendSuccess } from './utils/ApiResponse.js';
 
 export function createApp(): express.Express {
@@ -49,6 +50,8 @@ export function createApp(): express.Express {
       'API is healthy',
     );
   });
+
+  app.use('/api', publicRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

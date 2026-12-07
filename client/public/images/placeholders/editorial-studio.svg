@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Automotive editorial cover placeholder">
+  <rect width="800" height="500" fill="#F8E6EF" />
+  <rect x="48" y="48" width="704" height="404" rx="28" fill="#15151A" />
+  <circle cx="400" cy="235" r="88" fill="none" stroke="#E94D9B" stroke-width="8" />
+  <path d="M350 245 L370 212 H430 L450 245 V268 H350 Z" fill="#A9DDEA" />
+  <text x="400" y="378" text-anchor="middle" font-family="Poppins, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" letter-spacing="2">MINI CAR WORLD JOURNAL</text>
+  <text x="400" y="408" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#E8A0C5">Collector Guides · Scale Insights · Automotive History</text>
+</svg>

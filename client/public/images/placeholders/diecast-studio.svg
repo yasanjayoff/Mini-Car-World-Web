@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Die-cast miniature studio placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#15151A" />
+      <stop offset="100%" stop-color="#272733" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E8A0C5" />
+      <stop offset="100%" stop-color="#A9DDEA" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)" />
+  <ellipse cx="400" cy="365" rx="250" ry="26" fill="#000" opacity="0.4" />
+  <path d="M165 320 L215 245 C235 220 270 205 320 205 H485 C535 205 570 225 595 255 L645 300 L645 340 H590 A42 42 0 0 1 506 340 H294 A42 42 0 0 1 210 340 H165 Z" fill="url(#accent)" />
+  <path d="M250 250 L285 218 H470 L535 250 Z" fill="#15151A" opacity="0.82" />
+  <circle cx="252" cy="340" r="34" fill="#15151A" stroke="#F4F5F7" stroke-width="6" />
+  <circle cx="548" cy="340" r="34" fill="#15151A" stroke="#F4F5F7" stroke-width="6" />
+  <text x="400" y="95" text-anchor="middle" font-family="Poppins, sans-serif" font-size="22" font-weight="700" fill="#F8E6EF" letter-spacing="3">MINI CAR WORLD · DIE-CAST SHOWCASE</text>
+  <text x="400" y="435" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#A9DDEA">Placeholder studio visual · Replace with product photography via Admin</text>
+</svg>
