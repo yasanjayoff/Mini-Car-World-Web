@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mcw-pastel-pink: #e8a0c5;
+  --mcw-soft-cyan: #a9ddea;
+  --mcw-light-pink: #f8e6ef;
+  --mcw-neon-pink: #e94d9b;
+  /* Deepened AA-accessible variants for white-text buttons and text links on white */
+  --mcw-neon-pink-strong: #c42978;
+  --mcw-neon-pink-text: #b8236e;
+  --mcw-charcoal: #15151a;
+  --mcw-light-grey: #f4f5f7;
+  --mcw-white: #ffffff;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--mcw-charcoal);
+    background-color: var(--mcw-white);
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Poppins', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--mcw-neon-pink-strong);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

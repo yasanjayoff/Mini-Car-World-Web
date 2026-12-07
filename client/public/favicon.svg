@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mini Car World emblem">
+  <defs>
+    <linearGradient id="mcwRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8A0C5" />
+      <stop offset="100%" stop-color="#A9DDEA" />
+    </linearGradient>
+    <linearGradient id="mcwStar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E94D9B" />
+      <stop offset="100%" stop-color="#C42978" />
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="61" fill="#15151A" stroke="url(#mcwRing)" stroke-width="6" />
+  <path
+    d="M64 16 L76.8 44.6 L108 48.2 L84.8 69.2 L91.2 100 L64 84.4 L36.8 100 L43.2 69.2 L20 48.2 L51.2 44.6 Z"
+    fill="none"
+    stroke="url(#mcwStar)"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <circle cx="64" cy="64" r="20" fill="#F4F5F7" stroke="#A9DDEA" stroke-width="3" />
+  <path
+    d="M50 67 L54 59 C55 57.5 56.8 56.5 58.8 56.5 H69.2 C71.2 56.5 73 57.5 74 59 L78 67 V72 H75.5 V70 H52.5 V72 H50 Z"
+    fill="#15151A"
+  />
+  <circle cx="55.5" cy="70" r="3" fill="#E94D9B" />
+  <circle cx="72.5" cy="70" r="3" fill="#E94D9B" />
+</svg>
