@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { ChevronDown, Heart, LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import logoMark from '@/assets/brand/logo-mark.svg';
+import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { useToast } from '@/hooks/useToast';
 import { fetchPublicSettings } from '@/services/publicApi';
 import { cn } from '@/utils/cn';
 
@@ -19,11 +21,22 @@ const NAV_ITEMS = [
 ];
 
 export function PublicLayout() {
+  const { user, logout } = useAuth();
   const { totalCount, wishlistIds } = useCart();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const handleLogout = async () => {
+    setProfileMenuOpen(false);
+    setMobileMenuOpen(false);
+    await logout();
+    showToast({ variant: 'info', title: 'Signed out' });
+    navigate('/');
+  };
 
   const { data: settings } = useQuery({
     queryKey: ['public-settings'],
@@ -120,21 +133,87 @@ export function PublicLayout() {
               )}
             </Link>
 
-            <div className="hidden items-center gap-1.5 sm:flex">
-              <Link
-                to="/login"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-charcoal/15 px-3 text-xs font-semibold text-charcoal transition-colors hover:bg-lightGrey 2xl:h-10 2xl:text-sm"
-              >
-                <User className="h-4 w-4" aria-hidden="true" />
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex h-9 items-center rounded-xl bg-neonPinkStrong px-3 text-xs font-semibold text-surfaceWhite transition-colors hover:bg-[#ad2068] 2xl:h-10 2xl:px-3.5 2xl:text-sm"
-              >
-                Register
-              </Link>
-            </div>
+            {user ? (
+              <div className="relative hidden sm:block">
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((v) => !v)}
+                  aria-expanded={profileMenuOpen}
+                  aria-haspopup="menu"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-charcoal/15 bg-surfaceWhite px-3 text-xs font-semibold text-charcoal transition-colors hover:bg-lightGrey 2xl:h-10 2xl:text-sm"
+                >
+                  <User className="h-4 w-4 text-neonPinkText" aria-hidden="true" />
+                  <span className="max-w-28 truncate">{user.name.split(' ')[0]}</span>
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                {profileMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-48 rounded-xl border border-charcoal/10 bg-surfaceWhite p-1.5 shadow-cardHover"
+                  >
+                    <Link
+                      role="menuitem"
+                      to="/account/profile"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm text-charcoal hover:bg-lightGrey"
+                    >
+                      My Profile
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      to="/account/orders"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm text-charcoal hover:bg-lightGrey"
+                    >
+                      My Orders
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      to="/account/wishlist"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm text-charcoal hover:bg-lightGrey"
+                    >
+                      My Wishlist
+                    </Link>
+                    {user.role === 'admin' && (
+                      <Link
+                        role="menuitem"
+                        to="/admin"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm font-semibold text-neonPinkText hover:bg-lightPink/60"
+                      >
+                        Admin Dashboard
+                      </Link>
+                    )}
+                    <button
+                      role="menuitem"
+                      type="button"
+                      onClick={() => void handleLogout()}
+                      className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-charcoal/10 px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="hidden items-center gap-1.5 sm:flex">
+                <Link
+                  to="/login"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-charcoal/15 px-3 text-xs font-semibold text-charcoal transition-colors hover:bg-lightGrey 2xl:h-10 2xl:text-sm"
+                >
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex h-9 items-center rounded-xl bg-neonPinkStrong px-3 text-xs font-semibold text-surfaceWhite transition-colors hover:bg-[#ad2068] 2xl:h-10 2xl:px-3.5 2xl:text-sm"
+                >
+                  Register
+                </Link>
+              </div>
+            )}
 
             <button
               type="button"
@@ -191,20 +270,41 @@ export function PublicLayout() {
                 </NavLink>
               ))}
               <div className="mt-3 flex gap-2 border-t border-charcoal/10 pt-3 sm:hidden">
-                <Link
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 rounded-xl border border-charcoal/20 py-2.5 text-center text-sm font-semibold text-charcoal"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 rounded-xl bg-neonPinkStrong py-2.5 text-center text-sm font-semibold text-surfaceWhite"
-                >
-                  Register
-                </Link>
+                {user ? (
+                  <>
+                    <Link
+                      to="/account/profile"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex-1 rounded-xl border border-charcoal/20 py-2.5 text-center text-sm font-semibold text-charcoal"
+                    >
+                      My Account
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => void handleLogout()}
+                      className="flex-1 rounded-xl bg-red-600 py-2.5 text-center text-sm font-semibold text-surfaceWhite"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex-1 rounded-xl border border-charcoal/20 py-2.5 text-center text-sm font-semibold text-charcoal"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      to="/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex-1 rounded-xl bg-neonPinkStrong py-2.5 text-center text-sm font-semibold text-surfaceWhite"
+                    >
+                      Register
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </div>

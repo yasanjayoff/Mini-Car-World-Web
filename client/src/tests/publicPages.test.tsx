@@ -3,13 +3,13 @@ import { render, screen, within } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { AuthContext } from '@/contexts/authContextDef';
 import { CartProvider } from '@/contexts/CartContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { PublicLayout } from '@/layouts/PublicLayout';
 
 vi.mock('@/services/publicApi', async () => {
-  const actual =
-    await vi.importActual<typeof import('@/services/publicApi')>('@/services/publicApi');
+  const actual = await vi.importActual<typeof import('@/services/publicApi')>('@/services/publicApi');
   return {
     ...actual,
     fetchPublicSettings: vi.fn().mockResolvedValue(null),
@@ -23,11 +23,21 @@ describe('Phase 3 Public Layout & Navigation', () => {
       <HelmetProvider>
         <QueryClientProvider client={qc}>
           <ToastProvider>
-            <CartProvider>
-              <MemoryRouter>
-                <PublicLayout />
-              </MemoryRouter>
-            </CartProvider>
+            <AuthContext.Provider
+              value={{
+                user: null,
+                isLoading: false,
+                setUser: vi.fn(),
+                refreshUser: vi.fn(),
+                logout: vi.fn(),
+              }}
+            >
+              <CartProvider>
+                <MemoryRouter>
+                  <PublicLayout />
+                </MemoryRouter>
+              </CartProvider>
+            </AuthContext.Provider>
           </ToastProvider>
         </QueryClientProvider>
       </HelmetProvider>,

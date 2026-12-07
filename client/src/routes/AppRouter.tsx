@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { PageLayout, Skeleton } from '@/components';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { RouteStubPage } from '@/pages/RouteStubPage';
+import { AdminRoute, ProtectedRoute } from '@/routes/RouteGuards';
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((m) => ({ default: m.HomePage })));
 const ShopPage = lazy(() => import('@/pages/ShopPage').then((m) => ({ default: m.ShopPage })));
@@ -26,6 +27,16 @@ const ContactPage = lazy(() =>
   import('@/pages/ContactPage').then((m) => ({ default: m.ContactPage })),
 );
 const FaqPage = lazy(() => import('@/pages/FaqPage').then((m) => ({ default: m.FaqPage })));
+const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() =>
+  import('@/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+);
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
+);
+const ResetPasswordPage = lazy(() =>
+  import('@/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+);
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
@@ -58,7 +69,11 @@ export function AppRouter() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/faq" element={<FaqPage />} />
 
-          {/* Upcoming Phase 4–8 routes wired cleanly */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+
           <Route
             path="/compare"
             element={
@@ -79,46 +94,85 @@ export function AppRouter() {
               />
             }
           />
-          <Route
-            path="/checkout"
-            element={
-              <RouteStubPage
-                title="Checkout"
-                description="Authenticated checkout with COD, Bank Transfer, and PayHere sandbox is scheduled in Phase 5."
-                phaseLabel="Phase 5"
-              />
-            }
-          />
-          <Route
-            path="/login"
-            element={
-              <RouteStubPage
-                title="Sign In"
-                description="Cookie-backed JWT authentication is scheduled in Phase 4."
-                phaseLabel="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <RouteStubPage
-                title="Create Account"
-                description="Customer registration is scheduled in Phase 4."
-                phaseLabel="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="/account/wishlist"
-            element={
-              <RouteStubPage
-                title="My Wishlist"
-                description="Customer dashboard and saved wishlist are scheduled in Phase 5."
-                phaseLabel="Phase 5"
-              />
-            }
-          />
+
+          {/* Protected Customer Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/checkout"
+              element={
+                <RouteStubPage
+                  title="Checkout"
+                  description="Authenticated checkout with COD, Bank Transfer, and PayHere sandbox is scheduled in Phase 5."
+                  phaseLabel="Phase 5"
+                />
+              }
+            />
+            <Route
+              path="/account/profile"
+              element={
+                <RouteStubPage
+                  title="My Profile"
+                  description="Customer dashboard is scheduled in Phase 5."
+                  phaseLabel="Phase 5"
+                />
+              }
+            />
+            <Route
+              path="/account/orders"
+              element={
+                <RouteStubPage
+                  title="My Orders"
+                  description="Order history & status tracking are scheduled in Phase 5."
+                  phaseLabel="Phase 5"
+                />
+              }
+            />
+            <Route
+              path="/account/orders/:id"
+              element={
+                <RouteStubPage
+                  title="Order Details"
+                  description="Order details & timeline are scheduled in Phase 5."
+                  phaseLabel="Phase 5"
+                />
+              }
+            />
+            <Route
+              path="/account/wishlist"
+              element={
+                <RouteStubPage
+                  title="My Wishlist"
+                  description="Saved wishlist is scheduled in Phase 5."
+                  phaseLabel="Phase 5"
+                />
+              }
+            />
+            <Route
+              path="/account/password"
+              element={
+                <RouteStubPage
+                  title="Change Password"
+                  description="Password settings are scheduled in Phase 5."
+                  phaseLabel="Phase 5"
+                />
+              }
+            />
+          </Route>
+
+          {/* Admin Protected Routes */}
+          <Route element={<AdminRoute />}>
+            <Route
+              path="/admin/*"
+              element={
+                <RouteStubPage
+                  title="Admin Dashboard"
+                  description="Full Admin Dashboard is scheduled in Phase 7."
+                  phaseLabel="Phase 7"
+                />
+              }
+            />
+          </Route>
+
           <Route
             path="/privacy-policy"
             element={

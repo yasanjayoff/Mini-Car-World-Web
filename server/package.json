@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx src/seeds/runSeed.ts"
+    "seed": "tsx src/seeds/runSeed.ts",
+    "seed:admin": "tsx src/seeds/seedAdmin.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
