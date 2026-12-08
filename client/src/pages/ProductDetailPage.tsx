@@ -132,7 +132,22 @@ export function ProductDetailPage() {
     { label: 'Material', value: product.material || 'Die-cast Metal' },
     { label: 'Colour', value: product.colour || 'Standard' },
     { label: 'Dimensions', value: product.dimensions || 'Standard scale' },
-    ...Object.entries(product.specifications ?? {}).map(([label, value]) => ({ label, value })),
+    ...Object.entries(product.specifications ?? {})
+      .filter(
+        ([label]) =>
+          ![
+            'die-cast brand',
+            'scale',
+            'model represented',
+            'vehicle manufacturer',
+            'condition',
+            'material',
+            'colour',
+            'color',
+            'dimensions',
+          ].includes(label.trim().toLowerCase()),
+      )
+      .map(([label, value]) => ({ label, value })),
   ];
 
   const handleAddToCart = () => {

@@ -1,7 +1,9 @@
 import type { ArticleDTO, ProductDTO, RealCarDTO } from '@/types/domain';
 
 export function getSiteOrigin(): string {
-  const configured = import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined;
+  const configured =
+    (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined) ||
+    (import.meta.env.VITE_SITE_URL as string | undefined);
   if (configured && configured.trim().length > 0) {
     return configured.trim().replace(/\/$/, '');
   }

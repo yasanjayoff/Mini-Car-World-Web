@@ -76,6 +76,23 @@ vi.mock('@/services/publicApi', async () => {
     ...actual,
     fetchRealCars: vi.fn().mockResolvedValue({ items: [carA, carB] }),
     fetchCompareCars: vi.fn().mockResolvedValue([carA, carB]),
+    fetchAdPlacements: vi.fn().mockResolvedValue([]),
+    fetchPublicSettings: vi.fn().mockResolvedValue({
+      storeName: 'Mini Car World',
+      contactEmail: 'hello@minicarworld.lk',
+      contactPhone: '+94 11 234 5678',
+      storeAddress: 'Colombo, Sri Lanka',
+      paymentMethods: { codEnabled: true, bankTransferEnabled: true, payhereEnabled: true },
+      bankDetails: null,
+      deliveryFeeRules: { flatFeeLkr: 450, freeDeliveryThresholdLkr: 15000 },
+      adsensePublisherId: '',
+      homepageContent: {
+        heroTitle: 'Welcome',
+        heroSubtitle: 'Sub',
+        whyChooseUs: [],
+        showCustomerReviews: true,
+      },
+    }),
   };
 });
 
