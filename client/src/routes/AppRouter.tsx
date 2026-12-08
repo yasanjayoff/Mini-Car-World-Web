@@ -3,7 +3,6 @@ import { Route, Routes } from 'react-router-dom';
 import { PageLayout, Skeleton } from '@/components';
 import { AccountLayout } from '@/layouts/AccountLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { RouteStubPage } from '@/pages/RouteStubPage';
 import { AdminRoute, ProtectedRoute } from '@/routes/RouteGuards';
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((m) => ({ default: m.HomePage })));
@@ -65,6 +64,16 @@ const AccountPasswordPage = lazy(() =>
 );
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('@/pages/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })),
+);
+const CookiePolicyPage = lazy(() =>
+  import('@/pages/LegalPages').then((m) => ({ default: m.CookiePolicyPage })),
+);
+const TermsPage = lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.TermsPage })));
+const ShippingReturnsPage = lazy(() =>
+  import('@/pages/LegalPages').then((m) => ({ default: m.ShippingReturnsPage })),
 );
 const AdminLayout = lazy(() =>
   import('@/layouts/AdminLayout').then((m) => ({ default: m.AdminLayout })),
@@ -164,46 +173,10 @@ export function AppRouter() {
             </Route>
           </Route>
 
-          <Route
-            path="/privacy-policy"
-            element={
-              <RouteStubPage
-                title="Privacy Policy"
-                description="Legal & AdSense compliance pages are scheduled in Phase 8."
-                phaseLabel="Phase 8"
-              />
-            }
-          />
-          <Route
-            path="/cookie-policy"
-            element={
-              <RouteStubPage
-                title="Cookie Policy"
-                description="Cookie consent & policy pages are scheduled in Phase 8."
-                phaseLabel="Phase 8"
-              />
-            }
-          />
-          <Route
-            path="/terms"
-            element={
-              <RouteStubPage
-                title="Terms & Conditions"
-                description="Terms & Conditions page is scheduled in Phase 8."
-                phaseLabel="Phase 8"
-              />
-            }
-          />
-          <Route
-            path="/shipping-returns"
-            element={
-              <RouteStubPage
-                title="Shipping & Returns"
-                description="Shipping & Returns policy page is scheduled in Phase 8."
-                phaseLabel="Phase 8"
-              />
-            }
-          />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 

@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, GitCompare, ShieldCheck } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import {
+  buildAbsoluteAssetUrl,
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+  buildRealCarJsonLd,
+} from '@/utils/seo';
 import { Link, useParams } from 'react-router-dom';
 import {
   Badge,
@@ -113,6 +119,36 @@ export function RealCarDetailPage() {
           {car.manufacturer.name} {car.model} ({car.generation}) Specs | Mini Car World
         </title>
         <meta name="description" content={car.overview.slice(0, 155)} />
+        <link
+          rel="canonical"
+          href={buildCanonicalUrl(`/real-cars/${car.manufacturer.slug}/${car.slug}`)}
+        />
+        <meta property="og:type" content="website" />
+        <meta
+          property="og:title"
+          content={`${car.manufacturer.name} ${car.model} (${car.generation}) Specs | Mini Car World`}
+        />
+        <meta property="og:description" content={car.overview.slice(0, 155)} />
+        <meta
+          property="og:url"
+          content={buildCanonicalUrl(`/real-cars/${car.manufacturer.slug}/${car.slug}`)}
+        />
+        <meta property="og:image" content={buildAbsoluteAssetUrl(mainImage)} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">{JSON.stringify(buildRealCarJsonLd(car))}</script>
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Real Cars', path: '/real-cars' },
+              { name: car.manufacturer.name, path: `/real-cars/${car.manufacturer.slug}` },
+              {
+                name: `${car.model} (${car.generation})`,
+                path: `/real-cars/${car.manufacturer.slug}/${car.slug}`,
+              },
+            ]),
+          )}
+        </script>
       </Helmet>
 
       <PageLayout>

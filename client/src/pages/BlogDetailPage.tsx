@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Share2 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import {
+  buildAbsoluteAssetUrl,
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+} from '@/utils/seo';
 import { Link, useParams } from 'react-router-dom';
 import {
   Badge,
@@ -64,6 +70,26 @@ export function BlogDetailPage() {
       <Helmet>
         <title>{article.seoTitle || article.title} | Mini Car World</title>
         <meta name="description" content={article.seoDescription || article.excerpt} />
+        <link rel="canonical" href={buildCanonicalUrl(`/blog/${article.slug}`)} />
+        <meta property="og:type" content="article" />
+        <meta
+          property="og:title"
+          content={`${article.seoTitle || article.title} | Mini Car World`}
+        />
+        <meta property="og:description" content={article.seoDescription || article.excerpt} />
+        <meta property="og:url" content={buildCanonicalUrl(`/blog/${article.slug}`)} />
+        <meta property="og:image" content={buildAbsoluteAssetUrl(article.featuredImage)} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">{JSON.stringify(buildArticleJsonLd(article))}</script>
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Blog / News', path: '/blog' },
+              { name: article.title, path: `/blog/${article.slug}` },
+            ]),
+          )}
+        </script>
       </Helmet>
 
       <PageLayout narrow>

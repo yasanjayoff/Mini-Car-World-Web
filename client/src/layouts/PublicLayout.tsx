@@ -6,6 +6,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import logoMark from '@/assets/brand/logo-mark.svg';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { useCookieConsent } from '@/hooks/useCookieConsent';
 import { useToast } from '@/hooks/useToast';
 import { fetchPublicSettings } from '@/services/publicApi';
 import { cn } from '@/utils/cn';
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
 export function PublicLayout() {
   const { user, logout } = useAuth();
   const { totalCount, wishlistIds } = useCart();
+  const { openPreferences } = useCookieConsent();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -385,6 +387,15 @@ export function PublicLayout() {
                 <Link to="/terms" className="hover:text-pastelPink">
                   Terms &amp; Conditions
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openPreferences}
+                  className="text-left hover:text-pastelPink"
+                >
+                  Cookie Preferences
+                </button>
               </li>
             </ul>
           </div>

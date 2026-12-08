@@ -4,6 +4,12 @@ import { Heart, Minus, Plus, ShoppingBag, Star, ZoomIn } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
+import {
+  buildAbsoluteAssetUrl,
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+  buildProductJsonLd,
+} from '@/utils/seo';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Badge,
@@ -150,6 +156,23 @@ export function ProductDetailPage() {
       <Helmet>
         <title>{product.name} | Mini Car World</title>
         <meta name="description" content={product.description.slice(0, 155)} />
+        <link rel="canonical" href={buildCanonicalUrl(`/shop/product/${product.slug}`)} />
+        <meta property="og:type" content="product" />
+        <meta property="og:title" content={`${product.name} | Mini Car World`} />
+        <meta property="og:description" content={product.description.slice(0, 155)} />
+        <meta property="og:url" content={buildCanonicalUrl(`/shop/product/${product.slug}`)} />
+        <meta property="og:image" content={buildAbsoluteAssetUrl(activeImage.url)} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">{JSON.stringify(buildProductJsonLd(product))}</script>
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Mini Car Shop', path: '/shop' },
+              { name: product.name, path: `/shop/product/${product.slug}` },
+            ]),
+          )}
+        </script>
       </Helmet>
 
       <PageLayout>

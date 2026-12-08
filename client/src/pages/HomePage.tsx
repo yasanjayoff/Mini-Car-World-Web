@@ -3,6 +3,7 @@ import { ArrowRight, Car, CheckCircle2, ShieldCheck, Sparkles, Star } from 'luci
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { buildAbsoluteAssetUrl, buildCanonicalUrl } from '@/utils/seo';
 import { Link } from 'react-router-dom';
 import heroBanner from '@/assets/brand/hero-banner.jpg';
 import {
@@ -123,6 +124,27 @@ export function HomePage() {
           name="description"
           content="Shop authentic die-cast miniature cars in Sri Lanka and explore source-verified real full-size automobile specifications and comparisons."
         />
+        <link rel="canonical" href={buildCanonicalUrl('/')} />
+        <meta property="og:type" content="website" />
+        <meta
+          property="og:title"
+          content="Mini Car World — Collectible Miniature Cars & Real Auto Encyclopedia"
+        />
+        <meta
+          property="og:description"
+          content="Shop authentic die-cast miniature cars in Sri Lanka and explore source-verified real full-size automobile specifications and comparisons."
+        />
+        <meta property="og:url" content={buildCanonicalUrl('/')} />
+        <meta property="og:image" content={buildAbsoluteAssetUrl(heroBanner)} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'Mini Car World',
+            url: buildCanonicalUrl('/'),
+          })}
+        </script>
       </Helmet>
 
       {/* Hero inspired by Image 1 */}

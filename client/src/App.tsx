@@ -2,8 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from 'react-router-dom';
 import { ToastViewport } from '@/components';
+import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { CartProvider } from '@/contexts/CartContext';
+import { CookieConsentProvider } from '@/contexts/CookieConsentContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { AppRouter } from '@/routes/AppRouter';
 
@@ -21,14 +23,17 @@ export function App() {
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
-          <AuthProvider>
-            <CartProvider>
-              <BrowserRouter>
-                <AppRouter />
-                <ToastViewport />
-              </BrowserRouter>
-            </CartProvider>
-          </AuthProvider>
+          <CookieConsentProvider>
+            <AuthProvider>
+              <CartProvider>
+                <BrowserRouter>
+                  <AppRouter />
+                  <CookieConsentBanner />
+                  <ToastViewport />
+                </BrowserRouter>
+              </CartProvider>
+            </AuthProvider>
+          </CookieConsentProvider>
         </ToastProvider>
       </QueryClientProvider>
     </HelmetProvider>
