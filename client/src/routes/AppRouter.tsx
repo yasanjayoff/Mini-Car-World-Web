@@ -17,6 +17,9 @@ const RealCarsPage = lazy(() =>
 const RealCarDetailPage = lazy(() =>
   import('@/pages/RealCarDetailPage').then((m) => ({ default: m.RealCarDetailPage })),
 );
+const ComparePage = lazy(() =>
+  import('@/pages/ComparePage').then((m) => ({ default: m.ComparePage })),
+);
 const BlogListPage = lazy(() =>
   import('@/pages/BlogListPage').then((m) => ({ default: m.BlogListPage })),
 );
@@ -97,16 +100,7 @@ export function AppRouter() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
-          <Route
-            path="/compare"
-            element={
-              <RouteStubPage
-                title="Car Comparison"
-                description="Side-by-side 2–3 real car comparison is scheduled in Phase 6."
-                phaseLabel="Phase 6"
-              />
-            }
-          />
+          <Route path="/compare" element={<ComparePage />} />
           <Route path="/cart" element={<CartPage />} />
 
           {/* Protected Customer Routes */}
