@@ -9,7 +9,8 @@ import { ToastProvider } from '@/contexts/ToastContext';
 import { PublicLayout } from '@/layouts/PublicLayout';
 
 vi.mock('@/services/publicApi', async () => {
-  const actual = await vi.importActual<typeof import('@/services/publicApi')>('@/services/publicApi');
+  const actual =
+    await vi.importActual<typeof import('@/services/publicApi')>('@/services/publicApi');
   return {
     ...actual,
     fetchPublicSettings: vi.fn().mockResolvedValue(null),

@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { mongoSanitizeMiddleware } from './middleware/sanitize.js';
 import { accountRouter } from './routes/account.routes.js';
 import { authRouter } from './routes/auth.routes.js';
+import { commerceRouter } from './routes/commerce.routes.js';
 import { publicRouter } from './routes/public.routes.js';
 import { sendSuccess } from './utils/ApiResponse.js';
 
@@ -57,6 +58,7 @@ export function createApp(): express.Express {
 
   app.use('/api/auth', authRouter);
   app.use('/api/account', accountRouter);
+  app.use('/api', commerceRouter);
   app.get('/api/admin/ping', requireAuth, requireAdmin, (_req, res) => {
     sendSuccess(res, { ok: true }, 'Admin access verified');
   });

@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import type { AxiosError } from 'axios';
 import { Heart, Minus, Plus, ShoppingBag, Star, ZoomIn } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -10,22 +12,29 @@ import {
   Card,
   DataTable,
   ErrorState,
+  Input,
   Modal,
   PageLayout,
   ProductCard,
   SectionHeading,
+  Select,
   Skeleton,
+  Textarea,
 } from '@/components';
 import { AdSlotWrapper } from '@/components/AdSlotWrapper';
+import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import { useToast } from '@/hooks/useToast';
+import type { ApiEnvelope } from '@/services/api';
+import { submitProductReviewApi } from '@/services/commerceApi';
 import { fetchProductDetail, mapProductToCard } from '@/services/publicApi';
 import { calculateDiscountedPrice, formatLkr } from '@/utils/format';
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { addItem, toggleWishlist, wishlistIds } = useCart();
   const { showToast } = useToast();
   const { items: recentlyViewed, recordView } = useRecentlyViewed();
@@ -33,6 +42,30 @@ export function ProductDetailPage() {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [reviewRating, setReviewRating] = useState('5');
+  const [reviewTitle, setReviewTitle] = useState('');
+  const [reviewComment, setReviewComment] = useState('');
+
+  const reviewMutation = useMutation({
+    mutationFn: (payload: { rating: number; title: string; comment: string }) =>
+      submitProductReviewApi(slug, payload),
+    onSuccess: () => {
+      setReviewTitle('');
+      setReviewComment('');
+      showToast({
+        variant: 'success',
+        title: 'Review Submitted',
+        description: 'Your verified-buyer review has been queued for moderation.',
+      });
+    },
+    onError: (err: AxiosError<ApiEnvelope<null>>) => {
+      showToast({
+        variant: 'error',
+        title: 'Could not submit review',
+        description: err.response?.data?.message || 'Only verified buyers can submit a review.',
+      });
+    },
+  });
 
   const query = useQuery({
     queryKey: ['product-detail', slug],
@@ -300,6 +333,57 @@ export function ProductDetailPage() {
                 </Card>
               ))}
             </div>
+          )}
+
+          {user && (
+            <Card className="mt-6">
+              <h3 className="font-display text-base font-bold text-charcoal">
+                Write a Verified Buyer Review
+              </h3>
+              <form
+                onSubmit={(e: FormEvent) => {
+                  e.preventDefault();
+                  reviewMutation.mutate({
+                    rating: Number(reviewRating),
+                    title: reviewTitle.trim(),
+                    comment: reviewComment.trim(),
+                  });
+                }}
+                className="mt-4 space-y-3"
+              >
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Select
+                    label="Rating"
+                    value={reviewRating}
+                    onChange={(e) => setReviewRating(e.target.value)}
+                    options={[
+                      { label: '5 Stars — Excellent', value: '5' },
+                      { label: '4 Stars — Very Good', value: '4' },
+                      { label: '3 Stars — Good', value: '3' },
+                      { label: '2 Stars — Fair', value: '2' },
+                      { label: '1 Star — Poor', value: '1' },
+                    ]}
+                  />
+                  <Input
+                    label="Review Headline"
+                    required
+                    value={reviewTitle}
+                    onChange={(e) => setReviewTitle(e.target.value)}
+                    placeholder="e.g. Crisp paint and detailing"
+                  />
+                </div>
+                <Textarea
+                  label="Your Review"
+                  required
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Share your thoughts on build quality, scale accuracy, and packaging..."
+                />
+                <Button type="submit" variant="outline" isLoading={reviewMutation.isPending}>
+                  Submit Review
+                </Button>
+              </form>
+            </Card>
           )}
         </section>
 
