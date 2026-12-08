@@ -66,6 +66,54 @@ const AccountPasswordPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
+const AdminLayout = lazy(() =>
+  import('@/layouts/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+);
+const AdminOverviewPage = lazy(() =>
+  import('@/pages/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage })),
+);
+const AdminProductsPage = lazy(() =>
+  import('@/pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })),
+);
+const AdminCategoriesPage = lazy(() =>
+  import('@/pages/admin/AdminTaxonomiesPage').then((m) => ({ default: m.AdminCategoriesPage })),
+);
+const AdminBrandsPage = lazy(() =>
+  import('@/pages/admin/AdminTaxonomiesPage').then((m) => ({ default: m.AdminBrandsPage })),
+);
+const AdminManufacturersPage = lazy(() =>
+  import('@/pages/admin/AdminTaxonomiesPage').then((m) => ({ default: m.AdminManufacturersPage })),
+);
+const AdminCarsPage = lazy(() =>
+  import('@/pages/admin/AdminCarsPage').then((m) => ({ default: m.AdminCarsPage })),
+);
+const AdminOrdersPage = lazy(() =>
+  import('@/pages/admin/AdminOrdersCustomersPage').then((m) => ({ default: m.AdminOrdersPage })),
+);
+const AdminCustomersPage = lazy(() =>
+  import('@/pages/admin/AdminOrdersCustomersPage').then((m) => ({ default: m.AdminCustomersPage })),
+);
+const AdminArticlesPage = lazy(() =>
+  import('@/pages/admin/AdminEditorialSettingsPage').then((m) => ({
+    default: m.AdminArticlesPage,
+  })),
+);
+const AdminContentSettingsPage = lazy(() =>
+  import('@/pages/admin/AdminEditorialSettingsPage').then((m) => ({
+    default: m.AdminContentSettingsPage,
+  })),
+);
+const AdminFaqsPage = lazy(() =>
+  import('@/pages/admin/AdminEditorialSettingsPage').then((m) => ({ default: m.AdminFaqsPage })),
+);
+const AdminAdsPage = lazy(() =>
+  import('@/pages/admin/AdminEditorialSettingsPage').then((m) => ({ default: m.AdminAdsPage })),
+);
+const AdminMessagesPage = lazy(() =>
+  import('@/pages/admin/AdminEditorialSettingsPage').then((m) => ({
+    default: m.AdminMessagesPage,
+  })),
+);
 
 function RouteFallback() {
   return (
@@ -116,20 +164,6 @@ export function AppRouter() {
             </Route>
           </Route>
 
-          {/* Admin Protected Routes */}
-          <Route element={<AdminRoute />}>
-            <Route
-              path="/admin/*"
-              element={
-                <RouteStubPage
-                  title="Admin Dashboard"
-                  description="Full Admin Dashboard is scheduled in Phase 7."
-                  phaseLabel="Phase 7"
-                />
-              }
-            />
-          </Route>
-
           <Route
             path="/privacy-policy"
             element={
@@ -171,6 +205,25 @@ export function AppRouter() {
             }
           />
           <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+        {/* Admin Protected Routes (Dedicated AdminLayout, zero ads) */}
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="brands" element={<AdminBrandsPage />} />
+            <Route path="cars" element={<AdminCarsPage />} />
+            <Route path="manufacturers" element={<AdminManufacturersPage />} />
+            <Route path="orders" element={<AdminOrdersPage />} />
+            <Route path="customers" element={<AdminCustomersPage />} />
+            <Route path="articles" element={<AdminArticlesPage />} />
+            <Route path="content" element={<AdminContentSettingsPage />} />
+            <Route path="faqs" element={<AdminFaqsPage />} />
+            <Route path="ads" element={<AdminAdsPage />} />
+            <Route path="messages" element={<AdminMessagesPage />} />
+          </Route>
         </Route>
       </Routes>
     </Suspense>

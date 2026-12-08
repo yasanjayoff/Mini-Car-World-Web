@@ -1,12 +1,26 @@
+import bcrypt from 'bcryptjs';
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
+import { User } from './models/User.js';
 import { seedDatabase } from './seeds/seedDatabase.js';
 
 async function bootstrap(): Promise<void> {
   await connectDB();
   if (env.USE_IN_MEMORY_DB && env.NODE_ENV === 'development') {
     await seedDatabase();
+    const existingAdmin = await User.findOne({ email: env.ADMIN_EMAIL.toLowerCase() });
+    if (!existingAdmin) {
+      const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 12);
+      await User.create({
+        name: env.ADMIN_NAME,
+        email: env.ADMIN_EMAIL.toLowerCase(),
+        passwordHash,
+        phone: '+94 11 000 0000',
+        role: 'admin',
+        isActive: true,
+      });
+    }
     console.info('[Seed] In-memory development database seeded.');
   }
 

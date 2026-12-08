@@ -4,10 +4,11 @@ import express from 'express';
 import helmet from 'helmet';
 import { getDbHealth } from './config/db.js';
 import { env } from './config/env.js';
-import { csrfProtection, requireAdmin, requireAuth } from './middleware/auth.js';
+import { csrfProtection } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { mongoSanitizeMiddleware } from './middleware/sanitize.js';
 import { accountRouter } from './routes/account.routes.js';
+import { adminRouter } from './routes/admin.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { commerceRouter } from './routes/commerce.routes.js';
 import { publicRouter } from './routes/public.routes.js';
@@ -58,10 +59,8 @@ export function createApp(): express.Express {
 
   app.use('/api/auth', authRouter);
   app.use('/api/account', accountRouter);
+  app.use('/api/admin', adminRouter);
   app.use('/api', commerceRouter);
-  app.get('/api/admin/ping', requireAuth, requireAdmin, (_req, res) => {
-    sendSuccess(res, { ok: true }, 'Admin access verified');
-  });
   app.use('/api', publicRouter);
 
   app.use(notFoundHandler);
