@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Heart, LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import logoMark from '@/assets/brand/logo-mark.svg';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
@@ -12,13 +12,11 @@ import { fetchPublicSettings } from '@/services/publicApi';
 import { cn } from '@/utils/cn';
 
 const NAV_ITEMS = [
-  { label: 'Home', to: '/' },
-  { label: 'Mini Car Shop', to: '/shop' },
+  { label: 'Shop', to: '/shop' },
   { label: 'Real Cars', to: '/real-cars' },
-  { label: 'Car Comparison', to: '/compare' },
-  { label: 'Blog / News', to: '/blog' },
-  { label: 'About Us', to: '/about' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'Compare', to: '/compare' },
+  { label: 'Journal', to: '/blog' },
+  { label: 'About', to: '/about' },
 ];
 
 export function PublicLayout() {
@@ -27,10 +25,25 @@ export function PublicLayout() {
   const { openPreferences } = useCookieConsent();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const isHeroRoute = location.pathname === '/';
+  const transparentOverHero = isHeroRoute && !isScrolled && !mobileMenuOpen && !searchOpen;
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 28);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleLogout = async () => {
     setProfileMenuOpen(false);
@@ -60,36 +73,43 @@ export function PublicLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-surfaceWhite text-charcoal">
-      <header className="sticky top-0 z-40 border-b border-charcoal/10 bg-surfaceWhite/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <img
-              src={logoMark}
-              alt="Mini Car World logo"
-              className="h-8 w-8 rounded-full sm:h-10 sm:w-10"
-            />
-            <div className="leading-tight">
-              <span className="block font-display text-sm font-extrabold tracking-tight text-charcoal sm:text-base">
-                MINI CAR WORLD
-              </span>
-              <span className="hidden text-[11px] font-medium text-charcoal/60 2xl:block">
-                Collectibles &amp; Real Auto Archive
-              </span>
-            </div>
+      <header
+        className={cn(
+          'z-40 w-full transition-[background-color,border-color,color] duration-200',
+          isHeroRoute ? 'fixed inset-x-0 top-0' : 'sticky top-0',
+          transparentOverHero
+            ? 'border-b border-transparent bg-gradient-to-b from-obsidian/75 to-transparent text-surfaceWhite'
+            : 'border-b border-charcoal/10 bg-surfaceWhite text-charcoal shadow-card',
+        )}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+            <img src={logoMark} alt="Mini Car World logo" className="h-9 w-9 rounded-full" />
+            <span
+              className={cn(
+                'font-display text-lg font-bold tracking-tight sm:text-xl',
+                transparentOverHero ? 'text-surfaceWhite' : 'text-charcoal',
+              )}
+            >
+              Mini Car World
+            </span>
           </Link>
 
-          <nav aria-label="Primary Navigation" className="hidden items-center gap-0.5 lg:flex">
+          <nav aria-label="Primary Navigation" className="hidden items-center gap-1 lg:flex">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors 2xl:px-3 2xl:text-sm',
-                    isActive
-                      ? 'bg-lightPink font-semibold text-neonPinkText'
-                      : 'text-charcoal/80 hover:bg-lightGrey hover:text-charcoal',
+                    'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
+                    transparentOverHero
+                      ? isActive
+                        ? 'bg-surfaceWhite/15 font-semibold text-surfaceWhite'
+                        : 'text-surfaceWhite/85 hover:bg-surfaceWhite/10 hover:text-surfaceWhite'
+                      : isActive
+                        ? 'bg-lightPink font-semibold text-neonPinkText'
+                        : 'text-charcoal/80 hover:bg-lightGrey hover:text-charcoal',
                   )
                 }
               >
@@ -98,25 +118,35 @@ export function PublicLayout() {
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="Toggle product search"
               aria-expanded={searchOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-charcoal/80 transition-colors hover:bg-lightGrey hover:text-charcoal sm:h-10 sm:w-10"
+              className={cn(
+                'inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-150',
+                transparentOverHero
+                  ? 'text-surfaceWhite/90 hover:bg-surfaceWhite/10 hover:text-surfaceWhite'
+                  : 'text-charcoal/80 hover:bg-lightGrey hover:text-charcoal',
+              )}
             >
-              <Search className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Search className="h-4.5 w-4.5" />
             </button>
 
             <Link
               to="/account/wishlist"
               aria-label={`Wishlist (${wishlistIds.length} items)`}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-charcoal/80 transition-colors hover:bg-lightGrey hover:text-charcoal sm:h-10 sm:w-10"
+              className={cn(
+                'relative inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-150',
+                transparentOverHero
+                  ? 'text-surfaceWhite/90 hover:bg-surfaceWhite/10 hover:text-surfaceWhite'
+                  : 'text-charcoal/80 hover:bg-lightGrey hover:text-charcoal',
+              )}
             >
-              <Heart className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Heart className="h-4.5 w-4.5" />
               {wishlistIds.length > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-softCyan px-1 text-[10px] font-bold text-charcoal sm:right-1 sm:top-1">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-charcoal px-1 text-[11px] font-bold tabular-nums text-surfaceWhite">
                   {wishlistIds.length}
                 </span>
               )}
@@ -125,11 +155,16 @@ export function PublicLayout() {
             <Link
               to="/cart"
               aria-label={`Shopping cart (${totalCount} items)`}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-charcoal/80 transition-colors hover:bg-lightGrey hover:text-charcoal sm:h-10 sm:w-10"
+              className={cn(
+                'relative inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-150',
+                transparentOverHero
+                  ? 'text-surfaceWhite/90 hover:bg-surfaceWhite/10 hover:text-surfaceWhite'
+                  : 'text-charcoal/80 hover:bg-lightGrey hover:text-charcoal',
+              )}
             >
-              <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
+              <ShoppingBag className="h-4.5 w-4.5" />
               {totalCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-neonPinkStrong px-1 text-[10px] font-bold text-surfaceWhite sm:right-1 sm:top-1">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-neonPinkStrong px-1 text-[11px] font-bold tabular-nums text-surfaceWhite">
                   {totalCount}
                 </span>
               )}
@@ -142,16 +177,27 @@ export function PublicLayout() {
                   onClick={() => setProfileMenuOpen((v) => !v)}
                   aria-expanded={profileMenuOpen}
                   aria-haspopup="menu"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-charcoal/15 bg-surfaceWhite px-3 text-xs font-semibold text-charcoal transition-colors hover:bg-lightGrey 2xl:h-10 2xl:text-sm"
+                  className={cn(
+                    'inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors duration-150',
+                    transparentOverHero
+                      ? 'border-surfaceWhite/25 bg-surfaceWhite/10 text-surfaceWhite hover:bg-surfaceWhite/20'
+                      : 'border-charcoal/15 bg-surfaceWhite text-charcoal hover:bg-lightGrey',
+                  )}
                 >
-                  <User className="h-4 w-4 text-neonPinkText" aria-hidden="true" />
+                  <User
+                    className={cn(
+                      'h-4 w-4',
+                      transparentOverHero ? 'text-surfaceWhite' : 'text-neonPinkText',
+                    )}
+                    aria-hidden="true"
+                  />
                   <span className="max-w-28 truncate">{user.name.split(' ')[0]}</span>
                   <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 {profileMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-48 rounded-xl border border-charcoal/10 bg-surfaceWhite p-1.5 shadow-cardHover"
+                    className="absolute right-0 mt-2 w-48 rounded-xl border border-charcoal/10 bg-surfaceWhite p-1.5 text-charcoal shadow-popover"
                   >
                     <Link
                       role="menuitem"
@@ -182,7 +228,7 @@ export function PublicLayout() {
                         role="menuitem"
                         to="/admin"
                         onClick={() => setProfileMenuOpen(false)}
-                        className="block rounded-lg px-3 py-2 text-sm font-semibold text-neonPinkText hover:bg-lightPink/60"
+                        className="block rounded-lg px-3 py-2 text-sm font-semibold text-neonPinkText hover:bg-lightPink"
                       >
                         Admin Dashboard
                       </Link>
@@ -200,19 +246,23 @@ export function PublicLayout() {
                 )}
               </div>
             ) : (
-              <div className="hidden items-center gap-1.5 sm:flex">
+              <div className="hidden items-center gap-2 sm:flex">
                 <Link
                   to="/login"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-charcoal/15 px-3 text-xs font-semibold text-charcoal transition-colors hover:bg-lightGrey 2xl:h-10 2xl:text-sm"
+                  className={cn(
+                    'inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-medium transition-colors duration-150',
+                    transparentOverHero
+                      ? 'text-surfaceWhite/90 hover:bg-surfaceWhite/10 hover:text-surfaceWhite'
+                      : 'text-charcoal/85 hover:bg-lightGrey hover:text-charcoal',
+                  )}
                 >
-                  <User className="h-4 w-4" aria-hidden="true" />
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex h-9 items-center rounded-xl bg-neonPinkStrong px-3 text-xs font-semibold text-surfaceWhite transition-colors hover:bg-[#ad2068] 2xl:h-10 2xl:px-3.5 2xl:text-sm"
+                  className="inline-flex h-10 items-center rounded-xl bg-neonPinkStrong px-4 text-sm font-semibold text-surfaceWhite transition-colors duration-150 hover:bg-[#a51e62]"
                 >
-                  Register
+                  Sign up
                 </Link>
               </div>
             )}
@@ -222,7 +272,12 @@ export function PublicLayout() {
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-charcoal hover:bg-lightGrey lg:hidden sm:h-10 sm:w-10"
+              className={cn(
+                'inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors lg:hidden',
+                transparentOverHero
+                  ? 'text-surfaceWhite hover:bg-surfaceWhite/10'
+                  : 'text-charcoal hover:bg-lightGrey',
+              )}
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -230,7 +285,7 @@ export function PublicLayout() {
         </div>
 
         {searchOpen && (
-          <div className="border-t border-charcoal/10 bg-lightGrey/70 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="border-t border-charcoal/10 bg-surfaceWhite px-4 py-3.5 text-charcoal sm:px-6 lg:px-8">
             <form onSubmit={handleSearchSubmit} className="mx-auto flex max-w-2xl gap-2">
               <input
                 type="search"
@@ -238,11 +293,11 @@ export function PublicLayout() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search miniature models (e.g. Porsche, GT-R, 1:18)..."
                 aria-label="Search miniature cars"
-                className="h-10 flex-1 rounded-xl border border-charcoal/20 bg-surfaceWhite px-3.5 text-sm text-charcoal"
+                className="h-11 flex-1 rounded-xl border border-charcoal/20 bg-surfaceWhite px-4 text-sm text-charcoal focus:border-neonPinkStrong"
               />
               <button
                 type="submit"
-                className="h-10 rounded-xl bg-charcoal px-4 text-sm font-semibold text-surfaceWhite hover:bg-charcoal/90"
+                className="h-11 rounded-xl bg-charcoal px-5 text-sm font-semibold text-surfaceWhite transition-colors hover:bg-obsidianElevated"
               >
                 Search
               </button>
@@ -251,19 +306,18 @@ export function PublicLayout() {
         )}
 
         {mobileMenuOpen && (
-          <div className="border-t border-charcoal/10 bg-surfaceWhite px-4 py-4 lg:hidden">
+          <div className="border-t border-charcoal/10 bg-surfaceWhite px-4 py-4 text-charcoal lg:hidden">
             <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === '/'}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
                     cn(
                       'rounded-xl px-3.5 py-2.5 text-sm font-medium',
                       isActive
-                        ? 'bg-lightPink text-neonPinkText font-semibold'
+                        ? 'bg-lightPink font-semibold text-neonPinkText'
                         : 'text-charcoal hover:bg-lightGrey',
                     )
                   }
@@ -271,6 +325,20 @@ export function PublicLayout() {
                   {item.label}
                 </NavLink>
               ))}
+              <NavLink
+                to="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    'rounded-xl px-3.5 py-2.5 text-sm font-medium',
+                    isActive
+                      ? 'bg-lightPink font-semibold text-neonPinkText'
+                      : 'text-charcoal hover:bg-lightGrey',
+                  )
+                }
+              >
+                Contact
+              </NavLink>
               <div className="mt-3 flex gap-2 border-t border-charcoal/10 pt-3 sm:hidden">
                 {user ? (
                   <>
@@ -303,7 +371,7 @@ export function PublicLayout() {
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex-1 rounded-xl bg-neonPinkStrong py-2.5 text-center text-sm font-semibold text-surfaceWhite"
                     >
-                      Register
+                      Sign up
                     </Link>
                   </>
                 )}
@@ -317,74 +385,82 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="mt-16 border-t border-charcoal/10 bg-charcoal text-surfaceWhite">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+      <footer className="mt-20 border-t border-charcoal/10 bg-obsidian text-surfaceWhite">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
           <div>
             <div className="flex items-center gap-2.5">
-              <img src={logoMark} alt="Mini Car World" className="h-10 w-10 rounded-full" />
-              <span className="font-display text-lg font-extrabold">MINI CAR WORLD</span>
+              <img src={logoMark} alt="Mini Car World" className="h-9 w-9 rounded-full" />
+              <span className="font-display text-lg font-bold tracking-tight">Mini Car World</span>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-surfaceWhite/75">
-              Collectible die-cast cars in Sri Lanka alongside a strictly source-cited full-size
-              automobile encyclopedia.
+            <p className="mt-3 text-sm leading-relaxed text-surfaceWhite/70">
+              Collectible die-cast cars in Sri Lanka alongside a source-verified full-size
+              automobile archive.
             </p>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-softCyan">
-              Explore
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-surfaceWhite/80">
+            <h3 className="font-display text-sm font-semibold text-surfaceWhite">Explore</h3>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-surfaceWhite/75">
               <li>
-                <Link to="/shop" className="hover:text-pastelPink">
+                <Link to="/shop" className="transition-colors hover:text-surfaceWhite">
                   Mini Car Shop
                 </Link>
               </li>
               <li>
-                <Link to="/real-cars" className="hover:text-pastelPink">
+                <Link to="/real-cars" className="transition-colors hover:text-surfaceWhite">
                   Real Cars Encyclopedia
                 </Link>
               </li>
               <li>
-                <Link to="/compare" className="hover:text-pastelPink">
+                <Link to="/compare" className="transition-colors hover:text-surfaceWhite">
                   Compare Real Cars
                 </Link>
               </li>
               <li>
-                <Link to="/blog" className="hover:text-pastelPink">
+                <Link to="/blog" className="transition-colors hover:text-surfaceWhite">
                   Automotive Journal
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="transition-colors hover:text-surfaceWhite">
+                  About Us
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-softCyan">
+            <h3 className="font-display text-sm font-semibold text-surfaceWhite">
               Customer Care &amp; Legal
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-surfaceWhite/80">
+            <ul className="mt-3.5 space-y-2.5 text-sm text-surfaceWhite/75">
               <li>
-                <Link to="/faq" className="hover:text-pastelPink">
+                <Link to="/contact" className="transition-colors hover:text-surfaceWhite">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="transition-colors hover:text-surfaceWhite">
                   FAQ
                 </Link>
               </li>
               <li>
-                <Link to="/shipping-returns" className="hover:text-pastelPink">
+                <Link to="/shipping-returns" className="transition-colors hover:text-surfaceWhite">
                   Shipping &amp; Returns
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" className="hover:text-pastelPink">
+                <Link to="/privacy-policy" className="transition-colors hover:text-surfaceWhite">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/cookie-policy" className="hover:text-pastelPink">
+                <Link to="/cookie-policy" className="transition-colors hover:text-surfaceWhite">
                   Cookie Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="hover:text-pastelPink">
+                <Link to="/terms" className="transition-colors hover:text-surfaceWhite">
                   Terms &amp; Conditions
                 </Link>
               </li>
@@ -392,7 +468,7 @@ export function PublicLayout() {
                 <button
                   type="button"
                   onClick={openPreferences}
-                  className="text-left hover:text-pastelPink"
+                  className="text-left transition-colors hover:text-surfaceWhite"
                 >
                   Cookie Preferences
                 </button>
@@ -401,17 +477,15 @@ export function PublicLayout() {
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-softCyan">
-              Contact
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-surfaceWhite/80">
+            <h3 className="font-display text-sm font-semibold text-surfaceWhite">Showroom</h3>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-surfaceWhite/75">
               <li>{settings?.storeAddress ?? 'Colombo, Sri Lanka'}</li>
               <li>{settings?.contactEmail ?? 'hello@minicarworld.lk'}</li>
-              <li>{settings?.contactPhone ?? '+94 11 234 5678'}</li>
+              <li className="tabular-nums">{settings?.contactPhone ?? '+94 11 234 5678'}</li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-surfaceWhite/10 px-4 py-4 text-center text-xs text-surfaceWhite/60">
+        <div className="border-t border-surfaceWhite/10 px-4 py-5 text-center text-sm text-surfaceWhite/55">
           © {new Date().getFullYear()} Mini Car World. All rights reserved.
         </div>
       </footer>

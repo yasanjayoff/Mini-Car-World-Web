@@ -37,7 +37,7 @@ export function Modal({ isOpen, onClose, title, size = 'md', children }: ModalPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mcw-modal-title"
@@ -45,7 +45,7 @@ export function Modal({ isOpen, onClose, title, size = 'md', children }: ModalPr
     >
       <div
         className={cn(
-          'relative w-full rounded-2xl border border-charcoal/10 bg-surfaceWhite p-6 shadow-cardHover',
+          'relative w-full rounded-2xl border border-charcoal/10 bg-surfaceWhite p-6 shadow-popover',
           MODAL_SIZES[size],
         )}
         onClick={(e) => e.stopPropagation()}

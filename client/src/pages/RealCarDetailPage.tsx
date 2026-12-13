@@ -1,27 +1,27 @@
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, GitCompare, ShieldCheck } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { Link, useParams } from 'react-router-dom';
+import {
+  Breadcrumbs,
+  CarCard,
+  DataTable,
+  ErrorState,
+  PageLayout,
+  SectionHeading,
+  Skeleton,
+  Tabs,
+} from '@/components';
+import { AdSlotWrapper } from '@/components/AdSlotWrapper';
+import { fetchRealCarLookup, mapCarToCard } from '@/services/publicApi';
+import { cn } from '@/utils/cn';
+import { formatSpecValue } from '@/utils/format';
 import {
   buildAbsoluteAssetUrl,
   buildBreadcrumbJsonLd,
   buildCanonicalUrl,
   buildRealCarJsonLd,
 } from '@/utils/seo';
-import { Link, useParams } from 'react-router-dom';
-import {
-  Badge,
-  Breadcrumbs,
-  CarCard,
-  Card,
-  DataTable,
-  ErrorState,
-  PageLayout,
-  SectionHeading,
-  Skeleton,
-} from '@/components';
-import { AdSlotWrapper } from '@/components/AdSlotWrapper';
-import { fetchRealCarLookup, mapCarToCard } from '@/services/publicApi';
-import { formatSpecValue } from '@/utils/format';
 
 interface SpecRow {
   label: string;
@@ -126,7 +126,7 @@ export function RealCarDetailPage() {
         <meta property="og:type" content="website" />
         <meta
           property="og:title"
-          content={`${car.manufacturer.name} ${car.model} (${car.generation}) Specs | Mini Car World`}
+          content={`${car.manufacturer.name} {car.model} (${car.generation}) Specs | Mini Car World`}
         />
         <meta property="og:description" content={car.overview.slice(0, 155)} />
         <meta
@@ -161,40 +161,67 @@ export function RealCarDetailPage() {
           ]}
         />
 
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-6 overflow-hidden rounded-2xl border border-charcoal/10 bg-lightGrey">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="overflow-hidden rounded-2xl border border-charcoal/10 bg-lightGrey lg:col-span-7">
             <img
               src={mainImage}
               alt={`${car.manufacturer.name} ${car.model} ${car.generation}`}
               className="aspect-[16/10] w-full object-cover"
             />
           </div>
-          <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="cyan">{yearsLabel}</Badge>
-              <Badge variant="pink">{car.vehicleCategory}</Badge>
-              <Badge variant="neutral">
-                Updated {new Date(car.lastUpdated).toLocaleDateString()}
-              </Badge>
-            </div>
-            <h1 className="font-display text-3xl font-extrabold text-charcoal">
+
+          <div className="space-y-5 lg:col-span-5">
+            <p className="text-sm font-medium text-mutedInk tabular-nums">
+              {yearsLabel} · {car.vehicleCategory}
+            </p>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
               {car.manufacturer.name} {car.model}{' '}
-              <span className="font-medium text-charcoal/65">({car.generation})</span>
+              <span className="font-normal text-mutedInk">({car.generation})</span>
             </h1>
-            <p className="text-sm leading-relaxed text-charcoal/80">{car.overview}</p>
+            <p className="max-w-[60ch] text-base leading-relaxed text-charcoal/85">
+              {car.overview}
+            </p>
+
+            <dl className="grid grid-cols-2 gap-4 border-y border-charcoal/10 py-4 text-sm tabular-nums">
+              <div>
+                <dt className="text-mutedInk">Max power</dt>
+                <dd className="mt-0.5 font-display text-lg font-bold text-charcoal">
+                  {formatSpecValue(car.engine.maxPowerHp, 'hp')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-mutedInk">0–100 km/h</dt>
+                <dd className="mt-0.5 font-display text-lg font-bold text-charcoal">
+                  {formatSpecValue(car.performance.zeroToHundredSec, 'sec')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-mutedInk">Top speed</dt>
+                <dd className="mt-0.5 font-display text-lg font-bold text-charcoal">
+                  {formatSpecValue(car.performance.topSpeedKmh, 'km/h')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-mutedInk">Drivetrain</dt>
+                <dd className="mt-0.5 font-display text-lg font-bold text-charcoal">
+                  {formatSpecValue(car.performance.drivetrain)}
+                </dd>
+              </div>
+            </dl>
 
             {generations.length > 1 && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs font-semibold text-charcoal/70">Generations:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium text-mutedInk">Generation:</span>
                 {generations.map((g) => (
                   <Link
                     key={g._id}
                     to={`/real-cars/${car.manufacturer.slug}/${g.slug}`}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                    className={cn(
+                      'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-150',
                       g.slug === car.slug
-                        ? 'border-neonPinkStrong bg-lightPink text-neonPinkText'
-                        : 'border-charcoal/15 text-charcoal hover:bg-lightGrey'
-                    }`}
+                        ? 'border-charcoal bg-obsidian text-surfaceWhite'
+                        : 'border-charcoal/15 text-charcoal hover:bg-lightGrey',
+                    )}
                   >
                     {g.generation}
                   </Link>
@@ -203,7 +230,7 @@ export function RealCarDetailPage() {
             )}
 
             {car.keyFeatures.length > 0 && (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-charcoal/80">
+              <ul className="list-disc space-y-1.5 pl-5 text-base text-charcoal/85">
                 {car.keyFeatures.map((feat) => (
                   <li key={feat}>{feat}</li>
                 ))}
@@ -213,7 +240,7 @@ export function RealCarDetailPage() {
             <div className="pt-2">
               <Link
                 to={`/compare?cars=${encodeURIComponent(car.slug)}`}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-neonPinkStrong px-5 text-sm font-semibold text-surfaceWhite hover:bg-[#ad2068]"
+                className="inline-flex h-12 items-center gap-2 rounded-xl bg-neonPinkStrong px-6 text-base font-semibold text-surfaceWhite transition-colors duration-150 hover:bg-[#a51e62]"
               >
                 <GitCompare className="h-4 w-4" />
                 Compare Cars
@@ -224,99 +251,120 @@ export function RealCarDetailPage() {
 
         <AdSlotWrapper slotKey="car_detail_mid" />
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-2">
-          <section>
-            <SectionHeading eyebrow="Powertrain" title="Engine &amp; Output" />
-            <DataTable
-              columns={[
-                {
-                  key: 'label',
-                  header: 'Specification',
-                  render: (r) => <strong>{r.label}</strong>,
-                },
-                { key: 'value', header: 'Verified Figure', render: (r) => r.value },
-              ]}
-              rows={engineRows}
-              rowKey={(r) => r.label}
-            />
-          </section>
-
-          <section>
-            <SectionHeading eyebrow="Dynamics" title="Performance &amp; Drivetrain" />
-            <DataTable
-              columns={[
-                {
-                  key: 'label',
-                  header: 'Specification',
-                  render: (r) => <strong>{r.label}</strong>,
-                },
-                { key: 'value', header: 'Verified Figure', render: (r) => r.value },
-              ]}
-              rows={performanceRows}
-              rowKey={(r) => r.label}
-            />
-          </section>
-
-          <section>
-            <SectionHeading eyebrow="Chassis" title="Dimensions &amp; Weight" />
-            <DataTable
-              columns={[
-                { key: 'label', header: 'Dimension', render: (r) => <strong>{r.label}</strong> },
-                { key: 'value', header: 'Verified Figure', render: (r) => r.value },
-              ]}
-              rows={dimensionRows}
-              rowKey={(r) => r.label}
-            />
-          </section>
-
-          <section>
-            <SectionHeading eyebrow="Equipment &amp; Efficiency" title="Additional Details" />
-            <DataTable
-              columns={[
-                { key: 'label', header: 'Category', render: (r) => <strong>{r.label}</strong> },
-                { key: 'value', header: 'Detail', render: (r) => r.value },
-              ]}
-              rows={otherRows}
-              rowKey={(r) => r.label}
-            />
-          </section>
-        </div>
+        <section className="mt-14">
+          <SectionHeading title="Technical specifications" />
+          <Tabs
+            items={[
+              {
+                id: 'engine',
+                label: 'Engine & output',
+                content: (
+                  <DataTable
+                    columns={[
+                      {
+                        key: 'label',
+                        header: 'Specification',
+                        render: (r) => <span className="font-semibold">{r.label}</span>,
+                      },
+                      { key: 'value', header: 'Verified figure', render: (r) => r.value },
+                    ]}
+                    rows={engineRows}
+                    rowKey={(r) => r.label}
+                  />
+                ),
+              },
+              {
+                id: 'performance',
+                label: 'Performance & drivetrain',
+                content: (
+                  <DataTable
+                    columns={[
+                      {
+                        key: 'label',
+                        header: 'Specification',
+                        render: (r) => <span className="font-semibold">{r.label}</span>,
+                      },
+                      { key: 'value', header: 'Verified figure', render: (r) => r.value },
+                    ]}
+                    rows={performanceRows}
+                    rowKey={(r) => r.label}
+                  />
+                ),
+              },
+              {
+                id: 'dimensions',
+                label: 'Dimensions & weight',
+                content: (
+                  <DataTable
+                    columns={[
+                      {
+                        key: 'label',
+                        header: 'Dimension',
+                        render: (r) => <span className="font-semibold">{r.label}</span>,
+                      },
+                      { key: 'value', header: 'Verified figure', render: (r) => r.value },
+                    ]}
+                    rows={dimensionRows}
+                    rowKey={(r) => r.label}
+                  />
+                ),
+              },
+              {
+                id: 'equipment',
+                label: 'Equipment & efficiency',
+                content: (
+                  <DataTable
+                    columns={[
+                      {
+                        key: 'label',
+                        header: 'Category',
+                        render: (r) => <span className="font-semibold">{r.label}</span>,
+                      },
+                      { key: 'value', header: 'Detail', render: (r) => r.value },
+                    ]}
+                    rows={otherRows}
+                    rowKey={(r) => r.label}
+                  />
+                ),
+              },
+            ]}
+          />
+        </section>
 
         {(car.pros.length > 0 || car.cons.length > 0) && (
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            <Card>
-              <h2 className="font-display text-lg font-bold text-emerald-800">Pros</h2>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-charcoal/80">
+          <div className="mt-12 grid gap-8 border-y border-charcoal/10 py-8 md:grid-cols-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-emerald-800">Strengths</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-base text-charcoal/85">
                 {car.pros.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
-            </Card>
-            <Card>
-              <h2 className="font-display text-lg font-bold text-red-800">Cons</h2>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-charcoal/80">
+            </div>
+            <div>
+              <h2 className="font-display text-lg font-bold text-red-800">Trade-offs</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-base text-charcoal/85">
                 {car.cons.map((c) => (
                   <li key={c}>{c}</li>
                 ))}
               </ul>
-            </Card>
+            </div>
           </div>
         )}
 
-        {/* Sources & Accuracy Banner (Section 7) */}
-        <Card className="mt-10 bg-lightGrey">
+        {/* Sources & Accuracy Banner */}
+        <div className="mt-12 rounded-2xl border border-charcoal/10 bg-lightGrey/70 p-6">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-neonPinkText" />
             <div>
               <h2 className="font-display text-base font-bold text-charcoal">
-                Cited Sources &amp; Data Integrity
+                Cited sources and data integrity
               </h2>
-              <p className="mt-1 text-xs text-charcoal/70">
+              <p className="mt-1.5 text-sm text-mutedInk tabular-nums">
                 Last verified: {new Date(car.lastUpdated).toLocaleDateString()}. Any specification
-                not supported by a cited source is intentionally displayed as &ldquo;Not
-                available&rdquo;.
+                not supported by a cited source is displayed as &ldquo;Not available&rdquo;.
               </p>
-              <ul className="mt-3 space-y-1.5 text-xs">
+              <ul className="mt-3 space-y-2 text-sm">
                 {uniqueSources.map((src) => (
                   <li key={src.title + src.url} className="flex flex-wrap items-center gap-2">
                     <a
@@ -326,21 +374,21 @@ export function RealCarDetailPage() {
                       className="inline-flex items-center gap-1 font-semibold text-neonPinkText hover:underline"
                     >
                       {src.title}
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </a>
-                    <span className="text-charcoal/60">(Accessed {src.accessedAt})</span>
+                    <span className="text-mutedInk">(Accessed {src.accessedAt})</span>
                   </li>
                 ))}
               </ul>
             </div>
           </div>
-        </Card>
+        </div>
 
         <AdSlotWrapper slotKey="car_detail_bottom" />
 
         {similarCars.length > 0 && (
-          <section className="mt-14">
-            <SectionHeading eyebrow="Compare Alternatives" title="Similar Vehicles" />
+          <section className="mt-16">
+            <SectionHeading title="Similar vehicles" />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {similarCars.map((s) => (
                 <CarCard key={s._id} car={mapCarToCard(s)} />
@@ -350,19 +398,22 @@ export function RealCarDetailPage() {
         )}
 
         {relatedArticles.length > 0 && (
-          <section className="mt-14">
-            <SectionHeading eyebrow="Editorial" title="Related Articles" />
-            <div className="grid gap-4 md:grid-cols-3">
+          <section className="mt-16">
+            <SectionHeading title="Related articles" />
+            <div className="grid gap-6 md:grid-cols-3">
               {relatedArticles.map((art) => (
-                <Card key={art._id} hoverable>
+                <article
+                  key={art._id}
+                  className="rounded-2xl border border-charcoal/10 bg-surfaceWhite p-6"
+                >
                   <Link
                     to={`/blog/${art.slug}`}
                     className="font-display text-base font-bold text-charcoal hover:text-neonPinkText"
                   >
                     {art.title}
                   </Link>
-                  <p className="mt-2 text-xs text-charcoal/70">{art.excerpt}</p>
-                </Card>
+                  <p className="mt-2 text-sm text-mutedInk">{art.excerpt}</p>
+                </article>
               ))}
             </div>
           </section>

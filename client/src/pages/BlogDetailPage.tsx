@@ -1,18 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Share2 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import {
-  buildAbsoluteAssetUrl,
-  buildArticleJsonLd,
-  buildBreadcrumbJsonLd,
-  buildCanonicalUrl,
-} from '@/utils/seo';
 import { Link, useParams } from 'react-router-dom';
 import {
-  Badge,
   Breadcrumbs,
   Button,
-  Card,
   ErrorState,
   PageLayout,
   SectionHeading,
@@ -21,6 +13,12 @@ import {
 import { AdSlotWrapper } from '@/components/AdSlotWrapper';
 import { useToast } from '@/hooks/useToast';
 import { fetchArticleDetail } from '@/services/publicApi';
+import {
+  buildAbsoluteAssetUrl,
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+} from '@/utils/seo';
 
 export function BlogDetailPage() {
   const { slug = '' } = useParams();
@@ -85,7 +83,7 @@ export function BlogDetailPage() {
           {JSON.stringify(
             buildBreadcrumbJsonLd([
               { name: 'Home', path: '/' },
-              { name: 'Blog / News', path: '/blog' },
+              { name: 'Journal', path: '/blog' },
               { name: article.title, path: `/blog/${article.slug}` },
             ]),
           )}
@@ -96,28 +94,31 @@ export function BlogDetailPage() {
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
-            { label: 'Blog / News', to: '/blog' },
+            { label: 'Journal', to: '/blog' },
             { label: article.title },
           ]}
         />
 
         <article>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="pink">{article.category?.name ?? 'Editorial'}</Badge>
+          <p className="text-sm font-medium text-neonPinkText tabular-nums">
+            {article.category?.name ?? 'Editorial'}
             {article.publishedAt && (
-              <span className="text-xs text-charcoal/60">
-                Published {new Date(article.publishedAt).toLocaleDateString()} · By{' '}
+              <span className="font-normal text-mutedInk">
+                {' '}
+                · Published {new Date(article.publishedAt).toLocaleDateString()} · By{' '}
                 {article.authorName}
               </span>
             )}
-          </div>
+          </p>
 
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-charcoal sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-charcoal sm:text-5xl">
             {article.title}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-charcoal/75">{article.excerpt}</p>
+          <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-mutedInk">
+            {article.excerpt}
+          </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button
               variant="outline"
               size="sm"
@@ -130,7 +131,7 @@ export function BlogDetailPage() {
               href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(shareUrl)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center rounded-lg border border-charcoal/20 px-3 text-xs font-semibold text-charcoal hover:bg-lightGrey"
+              className="inline-flex h-9 items-center rounded-xl border border-charcoal/20 px-3.5 text-sm font-medium text-charcoal transition-colors hover:bg-lightGrey"
             >
               Share on X
             </a>
@@ -139,21 +140,25 @@ export function BlogDetailPage() {
           <img
             src={article.featuredImage || '/images/placeholders/editorial-studio.svg'}
             alt={article.title}
-            className="mt-6 aspect-[16/9] w-full rounded-2xl border border-charcoal/10 object-cover"
+            className="mt-8 aspect-[16/9] w-full rounded-2xl border border-charcoal/10 object-cover"
           />
 
           <AdSlotWrapper slotKey="blog_in_article" variant="in-article" />
 
           <div
-            className="mt-8 space-y-4 text-base leading-relaxed text-charcoal/85 [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-charcoal [&_li]:ml-5 [&_li]:list-disc [&_p]:leading-relaxed"
+            className="mt-8 max-w-[65ch] space-y-5 text-base leading-relaxed text-charcoal/90 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-charcoal [&_li]:ml-5 [&_li]:list-disc [&_p]:leading-relaxed"
             dangerouslySetInnerHTML={{ __html: article.contentHtml }}
           />
 
           {article.tags.length > 0 && (
-            <div className="mt-8 flex flex-wrap gap-2">
+            <div className="mt-10 flex flex-wrap gap-3 border-t border-charcoal/10 pt-6">
               {article.tags.map((tag) => (
-                <Link key={tag} to={`/blog?tag=${encodeURIComponent(tag)}`}>
-                  <Badge variant="neutral">#{tag}</Badge>
+                <Link
+                  key={tag}
+                  to={`/blog?tag=${encodeURIComponent(tag)}`}
+                  className="text-sm font-medium text-mutedInk transition-colors hover:text-neonPinkText"
+                >
+                  #{tag}
                 </Link>
               ))}
             </div>
@@ -163,19 +168,22 @@ export function BlogDetailPage() {
         <AdSlotWrapper slotKey="blog_end" />
 
         {relatedArticles.length > 0 && (
-          <section className="mt-12">
-            <SectionHeading eyebrow="Keep Reading" title="Related Articles" />
-            <div className="grid gap-4 md:grid-cols-3">
+          <section className="mt-16">
+            <SectionHeading title="Related articles" />
+            <div className="grid gap-6 md:grid-cols-3">
               {relatedArticles.map((rel) => (
-                <Card key={rel._id} hoverable>
+                <article
+                  key={rel._id}
+                  className="rounded-2xl border border-charcoal/10 bg-surfaceWhite p-6"
+                >
                   <Link
                     to={`/blog/${rel.slug}`}
                     className="font-display text-base font-bold text-charcoal hover:text-neonPinkText"
                   >
                     {rel.title}
                   </Link>
-                  <p className="mt-2 text-xs text-charcoal/70">{rel.excerpt}</p>
-                </Card>
+                  <p className="mt-2 text-sm text-mutedInk">{rel.excerpt}</p>
+                </article>
               ))}
             </div>
           </section>

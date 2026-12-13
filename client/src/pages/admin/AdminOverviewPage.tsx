@@ -43,8 +43,7 @@ export function AdminOverviewPage() {
 
       <div className="space-y-8">
         <SectionHeading
-          eyebrow="Analytics"
-          title="Store &amp; Encyclopedia Overview"
+          title="Store & Encyclopedia Overview"
           action={
             <div className="w-44">
               <Select
@@ -61,65 +60,56 @@ export function AdminOverviewPage() {
           }
         />
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 tabular-nums">
           <Card>
-            <p className="text-xs font-semibold uppercase tracking-wider text-charcoal/60">
-              Total Sales
-            </p>
-            <p className="mt-2 font-display text-2xl font-extrabold text-charcoal">
+            <p className="text-sm font-medium text-mutedInk">Total sales</p>
+            <p className="mt-2 font-display text-2xl font-bold text-charcoal">
               {formatLkr(kpis.totalSalesLkr)}
             </p>
           </Card>
           <Card>
-            <p className="text-xs font-semibold uppercase tracking-wider text-charcoal/60">
-              Total Orders
-            </p>
-            <p className="mt-2 font-display text-2xl font-extrabold text-charcoal">
+            <p className="text-sm font-medium text-mutedInk">Total orders</p>
+            <p className="mt-2 font-display text-2xl font-bold text-charcoal">
               {kpis.totalOrders}
             </p>
           </Card>
           <Card>
-            <p className="text-xs font-semibold uppercase tracking-wider text-charcoal/60">
-              Mini Car Catalog
-            </p>
-            <p className="mt-2 font-display text-2xl font-extrabold text-charcoal">
+            <p className="text-sm font-medium text-mutedInk">Mini car catalog</p>
+            <p className="mt-2 font-display text-2xl font-bold text-charcoal">
               {kpis.totalProducts}
             </p>
           </Card>
           <Card>
-            <p className="text-xs font-semibold uppercase tracking-wider text-charcoal/60">
-              Registered Customers
-            </p>
-            <p className="mt-2 font-display text-2xl font-extrabold text-charcoal">
+            <p className="text-sm font-medium text-mutedInk">Registered customers</p>
+            <p className="mt-2 font-display text-2xl font-bold text-charcoal">
               {kpis.totalCustomers}
             </p>
           </Card>
         </div>
 
-        {/* Sales Analytics Chart */}
         <Card>
           <h2 className="font-display text-base font-bold text-charcoal">
-            Sales Revenue ({days} Days)
+            Sales revenue ({days} days)
           </h2>
           {dailySales.length === 0 ? (
-            <p className="mt-4 text-sm text-charcoal/65">
+            <p className="mt-4 text-sm text-mutedInk">
               No non-cancelled order revenue recorded in this window yet.
             </p>
           ) : (
-            <div className="mt-4 flex h-44 items-end gap-2 overflow-x-auto pt-4">
+            <div className="mt-5 flex h-44 items-end gap-3 overflow-x-auto pt-4 tabular-nums">
               {dailySales.map((d) => {
                 const heightPct = Math.max(8, Math.round((d.revenue / maxRevenue) * 100));
                 return (
                   <div key={d.date} className="flex min-w-12 flex-1 flex-col items-center gap-1.5">
-                    <span className="text-[10px] font-semibold text-charcoal/70">
+                    <span className="text-xs font-medium text-mutedInk">
                       {formatLkr(d.revenue)}
                     </span>
                     <div
                       title={`${d.date}: ${formatLkr(d.revenue)} (${d.orders} orders)`}
                       style={{ height: `${heightPct}%` }}
-                      className="w-full max-w-10 rounded-t-lg bg-neonPinkStrong"
+                      className="w-full max-w-10 rounded-t-lg bg-neonPinkStrong transition-[height] duration-200"
                     />
-                    <span className="text-[10px] text-charcoal/60">{d.date.slice(5)}</span>
+                    <span className="text-xs text-mutedInk">{d.date.slice(5)}</span>
                   </div>
                 );
               })}
@@ -130,7 +120,7 @@ export function AdminOverviewPage() {
         <div className="grid gap-6 xl:grid-cols-2">
           <div>
             <h2 className="mb-3 font-display text-base font-bold text-charcoal">
-              Low-Stock Alerts (≤ 5)
+              Low-stock alerts (≤ 5)
             </h2>
             <DataTable
               columns={[
@@ -151,7 +141,7 @@ export function AdminOverviewPage() {
           </div>
 
           <div>
-            <h2 className="mb-3 font-display text-base font-bold text-charcoal">Recent Orders</h2>
+            <h2 className="mb-3 font-display text-base font-bold text-charcoal">Recent orders</h2>
             <DataTable
               columns={[
                 { key: 'ref', header: 'Ref', render: (o) => <strong>{o.orderRef}</strong> },

@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
-import { Button, Card, Input, PageLayout, SectionHeading } from '@/components';
+import { Button, Input, PageLayout } from '@/components';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import type { ApiEnvelope } from '@/services/api';
@@ -73,81 +73,81 @@ export function RegisterPage() {
       <Helmet>
         <title>Create Account | Mini Car World</title>
       </Helmet>
-      <PageLayout narrow className="py-12">
-        <div className="mx-auto max-w-md">
-          <SectionHeading
-            eyebrow="Join Mini Car World"
-            title="Create Your Account"
-            subtitle="Save your wishlist, track orders, and check out faster."
-          />
-          <Card>
-            <form
-              onSubmit={handleSubmit((vals) => mutation.mutate(vals))}
-              className="space-y-4"
-              noValidate
-            >
-              <Input
-                label="Full Name"
-                required
-                autoComplete="name"
-                {...register('name')}
-                error={errors.name?.message}
-              />
-              <Input
-                label="Email Address"
-                type="email"
-                required
-                autoComplete="email"
-                {...register('email')}
-                error={errors.email?.message}
-              />
-              <Input
-                label="Phone Number"
-                type="tel"
-                required
-                autoComplete="tel"
-                placeholder="+94 77 123 4567"
-                {...register('phone')}
-                error={errors.phone?.message}
-              />
-              <Input
-                label="Password"
-                type="password"
-                required
-                autoComplete="new-password"
-                hint="Min 8 chars with uppercase, lowercase, number, and symbol."
-                {...register('password')}
-                error={errors.password?.message}
-              />
-              <Input
-                label="Confirm Password"
-                type="password"
-                required
-                autoComplete="new-password"
-                {...register('confirmPassword')}
-                error={errors.confirmPassword?.message}
-              />
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                className="w-full"
-                isLoading={mutation.isPending}
-              >
-                Create Account
-              </Button>
-            </form>
+      <PageLayout narrow className="py-16">
+        <div className="mx-auto max-w-md rounded-2xl border border-charcoal/10 bg-surfaceWhite p-8">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
+            Create your account
+          </h1>
+          <p className="mt-2 text-base text-mutedInk">
+            Save your wishlist, track orders, and check out faster.
+          </p>
 
-            <p className="mt-5 text-center text-sm text-charcoal/70">
-              Already have an account?{' '}
-              <Link
-                to={`/login${redirectPath !== '/' ? `?redirect=${encodeURIComponent(redirectPath)}` : ''}`}
-                className="font-semibold text-neonPinkText hover:underline"
-              >
-                Sign in
-              </Link>
-            </p>
-          </Card>
+          <form
+            onSubmit={handleSubmit((vals) => mutation.mutate(vals))}
+            className="mt-6 space-y-4"
+            noValidate
+          >
+            <Input
+              label="Full Name"
+              required
+              autoComplete="name"
+              {...register('name')}
+              error={errors.name?.message}
+            />
+            <Input
+              label="Email Address"
+              type="email"
+              required
+              autoComplete="email"
+              {...register('email')}
+              error={errors.email?.message}
+            />
+            <Input
+              label="Phone Number"
+              type="tel"
+              required
+              autoComplete="tel"
+              placeholder="+94 77 123 4567"
+              {...register('phone')}
+              error={errors.phone?.message}
+            />
+            <Input
+              label="Password"
+              type="password"
+              required
+              autoComplete="new-password"
+              hint="Min 8 chars with uppercase, lowercase, number, and symbol."
+              {...register('password')}
+              error={errors.password?.message}
+            />
+            <Input
+              label="Confirm Password"
+              type="password"
+              required
+              autoComplete="new-password"
+              {...register('confirmPassword')}
+              error={errors.confirmPassword?.message}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full"
+              isLoading={mutation.isPending}
+            >
+              Create Account
+            </Button>
+          </form>
+
+          <p className="mt-6 border-t border-charcoal/10 pt-5 text-center text-sm text-mutedInk">
+            Already have an account?{' '}
+            <Link
+              to={`/login${redirectPath !== '/' ? `?redirect=${encodeURIComponent(redirectPath)}` : ''}`}
+              className="font-semibold text-neonPinkText hover:underline"
+            >
+              Sign in
+            </Link>
+          </p>
         </div>
       </PageLayout>
     </>

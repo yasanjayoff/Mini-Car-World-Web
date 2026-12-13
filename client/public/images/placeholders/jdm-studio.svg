@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="JDM and racing studio placeholder">
-  <rect width="800" height="500" fill="#15151A" />
-  <circle cx="640" cy="120" r="140" fill="#E94D9B" opacity="0.16" />
-  <circle cx="170" cy="380" r="120" fill="#A9DDEA" opacity="0.14" />
-  <path d="M165 322 L222 248 C248 220 288 208 345 208 H480 C535 208 585 232 622 272 L658 308 V342 H598 A42 42 0 0 1 514 342 H290 A42 42 0 0 1 206 342 H165 Z" fill="#F8E6EF" />
-  <path d="M148 225 L192 225 L178 265 L148 265 Z" fill="#E94D9B" />
-  <circle cx="248" cy="342" r="34" fill="#15151A" stroke="#A9DDEA" stroke-width="6" />
-  <circle cx="556" cy="342" r="34" fill="#15151A" stroke="#A9DDEA" stroke-width="6" />
-  <text x="400" y="95" text-anchor="middle" font-family="Poppins, sans-serif" font-size="22" font-weight="700" fill="#A9DDEA" letter-spacing="3">JDM &amp; MOTORSPORT COLLECTION</text>
-  <text x="400" y="435" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#E8A0C5">Placeholder collector image · Replace via Cloudinary in Admin</text>
+  <rect width="800" height="500" fill="#14151A" />
+  <circle cx="640" cy="120" r="140" fill="#DF3A8B" opacity="0.14" />
+  <circle cx="170" cy="380" r="120" fill="#DCEFF5" opacity="0.12" />
+  <path d="M165 302 L222 228 C248 200 288 188 345 188 H480 C535 188 585 212 622 252 L658 288 V322 H598 A42 42 0 0 1 514 322 H290 A42 42 0 0 1 206 322 H165 Z" fill="#FDF1F7" />
+  <path d="M148 205 L192 205 L178 245 L148 245 Z" fill="#C42978" />
+  <circle cx="248" cy="322" r="34" fill="#14151A" stroke="#DCEFF5" stroke-width="6" />
+  <circle cx="556" cy="322" r="34" fill="#14151A" stroke="#DCEFF5" stroke-width="6" />
 </svg>

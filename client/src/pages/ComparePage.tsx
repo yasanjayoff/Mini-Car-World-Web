@@ -5,16 +5,15 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   Badge,
   Breadcrumbs,
-  Card,
   EmptyState,
   PageLayout,
-  SectionHeading,
   Select,
   Skeleton,
 } from '@/components';
 import { AdSlotWrapper } from '@/components/AdSlotWrapper';
 import { fetchCompareCars, fetchRealCars } from '@/services/publicApi';
 import type { RealCarDTO } from '@/types/domain';
+import { cn } from '@/utils/cn';
 import { formatSpecValue } from '@/utils/format';
 
 interface CompareRowSpec {
@@ -179,14 +178,18 @@ export function ComparePage() {
       <PageLayout>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Car Comparison' }]} />
 
-        <SectionHeading
-          eyebrow="Side-by-Side Analysis"
-          title="Compare Real Cars"
-          subtitle="Select 2 or 3 generation-specific vehicles. Objectively stronger metrics are highlighted; unverified figures show 'Not available'."
-        />
+        <div className="mb-8 border-b border-charcoal/10 pb-6">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+            Compare real cars side by side
+          </h1>
+          <p className="mt-2 max-w-[60ch] text-base text-mutedInk">
+            Select up to three generation-specific vehicles. Objectively stronger metrics are marked;
+            unverified figures display &ldquo;Not available&rdquo;.
+          </p>
+        </div>
 
-        {/* Selection Bar */}
-        <Card className="mb-8">
+        {/* Clean Selection Bar */}
+        <div className="mb-8 border-b border-charcoal/10 pb-8">
           <div className="grid gap-4 md:grid-cols-3">
             {[0, 1, 2].map((slotIdx) => {
               const currentSlug = selectedSlugs[slotIdx] ?? '';
@@ -220,7 +223,7 @@ export function ComparePage() {
                       type="button"
                       onClick={() => removeCarAt(slotIdx)}
                       aria-label={`Remove vehicle ${slotIdx + 1}`}
-                      className="mb-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-charcoal/15 text-charcoal/70 hover:bg-red-50 hover:text-red-700"
+                      className="mb-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-charcoal/15 text-charcoal/70 transition-colors hover:bg-red-50 hover:text-red-700"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -230,21 +233,21 @@ export function ComparePage() {
             })}
           </div>
           {selectedSlugs.length < 3 && availableToAdd.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-charcoal/70">
-              <span className="font-semibold">Quick add:</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-mutedInk">
+              <span className="font-medium">Quick add:</span>
               {availableToAdd.slice(0, 4).map((c) => (
                 <button
                   key={c._id}
                   type="button"
                   onClick={() => addCarSlug(c.slug)}
-                  className="inline-flex items-center gap-1 rounded-full border border-charcoal/15 px-2.5 py-1 font-medium text-charcoal hover:border-neonPinkStrong hover:bg-lightPink/50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-charcoal/15 bg-surfaceWhite px-3 py-1.5 text-sm font-medium text-charcoal transition-colors hover:border-charcoal/35 hover:bg-lightGrey"
                 >
-                  <Plus className="h-3 w-3" /> {c.manufacturer.name} {c.model}
+                  <Plus className="h-3.5 w-3.5" /> {c.manufacturer.name} {c.model}
                 </button>
               ))}
             </div>
           )}
-        </Card>
+        </div>
 
         {selectedSlugs.length === 0 ? (
           <EmptyState
@@ -254,11 +257,11 @@ export function ComparePage() {
         ) : compareQuery.isLoading ? (
           <Skeleton className="h-80 w-full" />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-charcoal/10 bg-surfaceWhite shadow-card">
-            <table className="min-w-[640px] w-full divide-y divide-charcoal/10 text-left text-sm">
-              <thead className="bg-lightGrey">
+          <div className="overflow-x-auto rounded-2xl border border-charcoal/10 bg-surfaceWhite">
+            <table className="w-full min-w-[640px] divide-y divide-charcoal/10 text-left text-sm tabular-nums">
+              <thead className="bg-lightGrey/80">
                 <tr>
-                  <th className="w-48 px-4 py-4 font-display text-xs font-bold uppercase tracking-wider text-charcoal/70">
+                  <th className="w-48 px-4 py-4 font-display text-sm font-semibold text-charcoal/80">
                     Specification
                   </th>
                   {comparedCars.map((car) => (
@@ -269,9 +272,7 @@ export function ComparePage() {
                       >
                         {car.manufacturer.name} {car.model}
                       </Link>
-                      <p className="mt-0.5 text-xs font-normal text-charcoal/65">
-                        {car.generation}
-                      </p>
+                      <p className="mt-0.5 text-sm font-normal text-mutedInk">{car.generation}</p>
                     </th>
                   ))}
                 </tr>
@@ -280,7 +281,7 @@ export function ComparePage() {
                 {COMPARE_ROWS.map((row) => {
                   const winners = findBestIndices(comparedCars, row);
                   return (
-                    <tr key={row.label} className="hover:bg-lightPink/20">
+                    <tr key={row.label} className="transition-colors hover:bg-lightGrey/50">
                       <td className="px-4 py-3.5 font-semibold text-charcoal">{row.label}</td>
                       {comparedCars.map((car, idx) => {
                         const isBest = winners.has(idx);
@@ -288,13 +289,14 @@ export function ComparePage() {
                         return (
                           <td
                             key={car._id}
-                            className={`px-4 py-3.5 ${
+                            className={cn(
+                              'px-4 py-3.5',
                               isBest
-                                ? 'bg-emerald-50/80 font-bold text-emerald-950'
-                                : 'text-charcoal/85'
-                            }`}
+                                ? 'bg-emerald-50/70 font-bold text-emerald-950'
+                                : 'text-charcoal/85',
+                            )}
                           >
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2">
                               <span>{val}</span>
                               {isBest && (
                                 <Badge variant="success" className="gap-1">

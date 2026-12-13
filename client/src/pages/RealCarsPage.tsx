@@ -5,19 +5,18 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Breadcrumbs,
   CarCard,
-  Card,
   CardSkeleton,
   EmptyState,
   ErrorState,
   Input,
   PageLayout,
   Pagination,
-  SectionHeading,
   Select,
 } from '@/components';
 import { AdSlotWrapper } from '@/components/AdSlotWrapper';
 import { useDebounce } from '@/hooks/useDebounce';
 import { fetchManufacturers, fetchRealCars, mapCarToCard } from '@/services/publicApi';
+import { cn } from '@/utils/cn';
 
 export function RealCarsPage() {
   const { manufacturer: routeManufacturer } = useParams();
@@ -80,45 +79,50 @@ export function RealCarsPage() {
           ]}
         />
 
-        <SectionHeading
-          eyebrow="Full-Size Automobile Encyclopedia"
-          title={
-            activeMfgObj ? `${activeMfgObj.name} Models` : 'Explore Real Full-Size Automobiles'
-          }
-          subtitle={
-            activeMfgObj?.description ||
-            'Every specification is generation-specific and cited from manufacturer press releases. Missing data is explicitly shown as "Not available".'
-          }
-          action={
-            <Link
-              to="/compare"
-              className="inline-flex h-10 items-center rounded-xl bg-charcoal px-4 text-xs font-semibold text-surfaceWhite hover:bg-charcoal/90"
-            >
-              Compare Cars Side by Side
-            </Link>
-          }
-        />
+        <div className="mb-8 flex flex-col gap-5 border-b border-charcoal/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+              {activeMfgObj ? `${activeMfgObj.name} archive` : 'Real full-size automobiles'}
+            </h1>
+            <p className="mt-2 max-w-[58ch] text-base text-mutedInk">
+              {activeMfgObj?.description ||
+                'Generation-specific engineering data cited from official manufacturer sources. Missing data is explicitly displayed as "Not available".'}
+            </p>
+          </div>
+          <Link
+            to="/compare"
+            className="inline-flex h-11 shrink-0 items-center rounded-xl bg-obsidian px-5 text-sm font-semibold text-surfaceWhite transition-colors duration-150 hover:bg-obsidianElevated"
+          >
+            Compare cars side by side
+          </Link>
+        </div>
 
-        <div className="mb-8 flex flex-wrap gap-2">
+        {/* Marque Tab Strip */}
+        <div
+          aria-label="Filter by automotive marque"
+          className="mb-8 flex items-center gap-1 overflow-x-auto border-b border-charcoal/10 pb-2"
+        >
           <Link
             to="/real-cars"
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={cn(
+              'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
               !selectedMfg
-                ? 'border-neonPinkStrong bg-neonPinkStrong text-surfaceWhite'
-                : 'border-charcoal/15 bg-surfaceWhite text-charcoal hover:bg-lightPink'
-            }`}
+                ? 'bg-obsidian font-semibold text-surfaceWhite'
+                : 'text-mutedInk hover:bg-lightGrey hover:text-charcoal',
+            )}
           >
-            All Marques
+            All marques
           </Link>
           {manufacturersQuery.data?.map((m) => (
             <Link
               key={m._id}
               to={`/real-cars/${m.slug}`}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={cn(
+                'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
                 selectedMfg === m.slug
-                  ? 'border-neonPinkStrong bg-neonPinkStrong text-surfaceWhite'
-                  : 'border-charcoal/15 bg-surfaceWhite text-charcoal hover:bg-lightPink'
-              }`}
+                  ? 'bg-obsidian font-semibold text-surfaceWhite'
+                  : 'text-mutedInk hover:bg-lightGrey hover:text-charcoal',
+              )}
             >
               {m.name}
             </Link>
@@ -127,10 +131,10 @@ export function RealCarsPage() {
 
         <AdSlotWrapper slotKey="real_cars_above" />
 
-        <div className="grid gap-8 lg:grid-cols-12">
-          <aside className="space-y-6 lg:col-span-3">
-            <Card>
-              <h2 className="mb-4 font-display text-base font-bold text-charcoal">Search Specs</h2>
+        <div className="grid gap-10 lg:grid-cols-12">
+          <aside className="space-y-6 lg:col-span-3 lg:border-r lg:border-charcoal/10 lg:pr-6">
+            <div>
+              <h2 className="mb-4 font-display text-base font-bold text-charcoal">Search specs</h2>
               <div className="space-y-4">
                 <Input
                   label="Model or generation"
@@ -165,7 +169,7 @@ export function RealCarsPage() {
                   ]}
                 />
               </div>
-            </Card>
+            </div>
             <div className="hidden lg:block">
               <AdSlotWrapper
                 slotKey="real_cars_sidebar"

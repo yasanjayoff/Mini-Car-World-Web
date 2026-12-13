@@ -1,20 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Die-cast miniature studio placeholder">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#15151A" />
-      <stop offset="100%" stop-color="#272733" />
+      <stop offset="0%" stop-color="#14151A" />
+      <stop offset="100%" stop-color="#22242D" />
     </linearGradient>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#E8A0C5" />
-      <stop offset="100%" stop-color="#A9DDEA" />
+      <stop offset="0%" stop-color="#EFC5DA" />
+      <stop offset="100%" stop-color="#C42978" />
     </linearGradient>
   </defs>
   <rect width="800" height="500" fill="url(#bg)" />
-  <ellipse cx="400" cy="365" rx="250" ry="26" fill="#000" opacity="0.4" />
-  <path d="M165 320 L215 245 C235 220 270 205 320 205 H485 C535 205 570 225 595 255 L645 300 L645 340 H590 A42 42 0 0 1 506 340 H294 A42 42 0 0 1 210 340 H165 Z" fill="url(#accent)" />
-  <path d="M250 250 L285 218 H470 L535 250 Z" fill="#15151A" opacity="0.82" />
-  <circle cx="252" cy="340" r="34" fill="#15151A" stroke="#F4F5F7" stroke-width="6" />
-  <circle cx="548" cy="340" r="34" fill="#15151A" stroke="#F4F5F7" stroke-width="6" />
-  <text x="400" y="95" text-anchor="middle" font-family="Poppins, sans-serif" font-size="22" font-weight="700" fill="#F8E6EF" letter-spacing="3">MINI CAR WORLD · DIE-CAST SHOWCASE</text>
-  <text x="400" y="435" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#A9DDEA">Placeholder studio visual · Replace with product photography via Admin</text>
+  <ellipse cx="400" cy="340" rx="250" ry="24" fill="#000" opacity="0.45" />
+  <path d="M165 295 L215 220 C235 195 270 180 320 180 H485 C535 180 570 200 595 230 L645 275 L645 315 H590 A42 42 0 0 1 506 315 H294 A42 42 0 0 1 210 315 H165 Z" fill="url(#accent)" />
+  <path d="M250 225 L285 193 H470 L535 225 Z" fill="#14151A" opacity="0.85" />
+  <circle cx="252" cy="315" r="34" fill="#14151A" stroke="#F3F4F6" stroke-width="6" />
+  <circle cx="548" cy="315" r="34" fill="#14151A" stroke="#F3F4F6" stroke-width="6" />
 </svg>

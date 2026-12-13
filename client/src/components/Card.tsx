@@ -15,7 +15,7 @@ const PADDING_CLASSES: Record<NonNullable<CardProps['padding']>, string> = {
 };
 
 /**
- * Showroom rounded card container with subtle border and elevation.
+ * Showroom card container with crisp hairline border and subtle elevation.
  */
 export function Card({
   hoverable = false,
@@ -28,7 +28,8 @@ export function Card({
     <div
       className={cn(
         'rounded-2xl border border-charcoal/10 bg-surfaceWhite shadow-card',
-        hoverable && 'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-cardHover',
+        hoverable &&
+          'transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-charcoal/25 hover:shadow-cardHover',
         PADDING_CLASSES[padding],
         className,
       )}

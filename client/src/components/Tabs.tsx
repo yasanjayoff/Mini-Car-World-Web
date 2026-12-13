@@ -27,7 +27,7 @@ export function Tabs({ items, defaultTabId }: TabsProps) {
       <div
         role="tablist"
         aria-label="Content sections"
-        className="flex flex-wrap gap-2 border-b border-charcoal/10 pb-2"
+        className="inline-flex flex-wrap gap-1 rounded-xl border border-charcoal/10 bg-lightGrey p-1"
       >
         {items.map((item) => {
           const isSelected = item.id === activeTab.id;
@@ -39,10 +39,10 @@ export function Tabs({ items, defaultTabId }: TabsProps) {
               aria-selected={isSelected}
               onClick={() => setActiveId(item.id)}
               className={cn(
-                'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
+                'rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150',
                 isSelected
-                  ? 'bg-charcoal text-surfaceWhite'
-                  : 'text-charcoal/75 hover:bg-lightGrey hover:text-charcoal',
+                  ? 'bg-surfaceWhite font-semibold text-charcoal shadow-card'
+                  : 'text-mutedInk hover:text-charcoal',
               )}
             >
               {item.label}
@@ -50,7 +50,7 @@ export function Tabs({ items, defaultTabId }: TabsProps) {
           );
         })}
       </div>
-      <div role="tabpanel" className="pt-4">
+      <div role="tabpanel" className="pt-5">
         {activeTab.content}
       </div>
     </div>

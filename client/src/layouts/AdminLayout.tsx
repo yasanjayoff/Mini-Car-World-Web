@@ -42,10 +42,9 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-lightGrey text-charcoal">
-      {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 shrink-0 bg-charcoal text-surfaceWhite transition-transform lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col bg-obsidian text-surfaceWhite transition-transform duration-200 lg:static lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -54,7 +53,7 @@ export function AdminLayout() {
             <img src={logoMark} alt="Mini Car World" className="h-8 w-8 rounded-full" />
             <div>
               <p className="font-display text-sm font-bold">MCW Admin</p>
-              <p className="text-[11px] text-softCyan">Control Center</p>
+              <p className="text-sm text-surfaceWhite/60">Control Center</p>
             </div>
           </Link>
           <button
@@ -67,7 +66,7 @@ export function AdminLayout() {
           </button>
         </div>
 
-        <nav aria-label="Admin Navigation" className="space-y-1 p-3">
+        <nav aria-label="Admin Navigation" className="flex-1 space-y-1 overflow-y-auto p-3">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
             return (
@@ -78,10 +77,10 @@ export function AdminLayout() {
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                    'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150',
                     isActive
                       ? 'bg-neonPinkStrong text-surfaceWhite'
-                      : 'text-surfaceWhite/80 hover:bg-surfaceWhite/10 hover:text-surfaceWhite',
+                      : 'text-surfaceWhite/75 hover:bg-surfaceWhite/10 hover:text-surfaceWhite',
                   )
                 }
               >
@@ -95,16 +94,15 @@ export function AdminLayout() {
         <div className="border-t border-surfaceWhite/10 p-3">
           <Link
             to="/"
-            className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-softCyan hover:bg-surfaceWhite/10"
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-surfaceWhite/80 transition-colors hover:bg-surfaceWhite/10 hover:text-surfaceWhite"
           >
             <ArrowLeft className="h-4 w-4" /> Return to Storefront
           </Link>
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-charcoal/10 bg-surfaceWhite px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-charcoal/10 bg-surfaceWhite px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -114,11 +112,11 @@ export function AdminLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="font-display text-sm font-bold text-charcoal sm:text-base">
+            <span className="font-display text-base font-bold text-charcoal">
               Mini Car World Administration
             </span>
           </div>
-          <Link to="/" className="text-xs font-semibold text-neonPinkText hover:underline">
+          <Link to="/" className="text-sm font-semibold text-neonPinkText hover:underline">
             View Live Site →
           </Link>
         </header>

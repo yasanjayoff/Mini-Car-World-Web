@@ -4,18 +4,10 @@ import { Heart, Minus, Plus, ShoppingBag, Star, ZoomIn } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
-import {
-  buildAbsoluteAssetUrl,
-  buildBreadcrumbJsonLd,
-  buildCanonicalUrl,
-  buildProductJsonLd,
-} from '@/utils/seo';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  Badge,
   Breadcrumbs,
   Button,
-  Card,
   DataTable,
   ErrorState,
   Input,
@@ -35,7 +27,14 @@ import { useToast } from '@/hooks/useToast';
 import type { ApiEnvelope } from '@/services/api';
 import { submitProductReviewApi } from '@/services/commerceApi';
 import { fetchProductDetail, mapProductToCard } from '@/services/publicApi';
+import { cn } from '@/utils/cn';
 import { calculateDiscountedPrice, formatLkr } from '@/utils/format';
+import {
+  buildAbsoluteAssetUrl,
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+  buildProductJsonLd,
+} from '@/utils/seo';
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams();
@@ -200,7 +199,7 @@ export function ProductDetailPage() {
         />
 
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6 space-y-4">
+          <div className="space-y-4 lg:col-span-7">
             <div className="relative overflow-hidden rounded-2xl border border-charcoal/10 bg-lightGrey">
               <img
                 src={activeImage.url}
@@ -212,7 +211,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label="Zoom product image"
-                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-charcoal/80 px-3 py-1.5 text-xs font-semibold text-surfaceWhite hover:bg-charcoal"
+                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-obsidian/80 px-3 py-2 text-sm font-medium text-surfaceWhite backdrop-blur-sm transition-colors hover:bg-obsidian"
               >
                 <ZoomIn className="h-4 w-4" /> Zoom
               </button>
@@ -224,50 +223,61 @@ export function ProductDetailPage() {
                     key={img.url + idx}
                     type="button"
                     onClick={() => setSelectedImageIdx(idx)}
-                    className={`overflow-hidden rounded-xl border-2 transition-all ${
+                    className={cn(
+                      'overflow-hidden rounded-xl border-2 transition-[opacity,border-color] duration-150',
                       idx === selectedImageIdx
                         ? 'border-neonPinkStrong'
-                        : 'border-transparent opacity-75 hover:opacity-100'
-                    }`}
+                        : 'border-transparent opacity-70 hover:opacity-100',
+                    )}
                   >
-                    <img src={img.url} alt={img.alt} className="h-16 w-20 object-cover" />
+                    <img src={img.url} alt={img.alt} className="h-16 w-22 object-cover" />
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="lg:col-span-6 space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="dark">{product.scale}</Badge>
-              <Badge variant="pink">{product.brand?.name}</Badge>
-              <Badge variant="cyan">{product.condition}</Badge>
-              <Badge variant={inStock ? 'success' : 'danger'}>
-                {inStock ? `${product.stock} in stock` : 'Out of stock'}
-              </Badge>
+          <div className="space-y-6 lg:col-span-5">
+            <div>
+              <p className="text-sm font-medium text-mutedInk tabular-nums">
+                {product.brand?.name} · {product.scale} · {product.condition}
+              </p>
+              <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+                {product.name}
+              </h1>
             </div>
 
-            <h1 className="font-display text-3xl font-extrabold text-charcoal">{product.name}</h1>
-
-            <div className="flex items-baseline gap-3">
+            <div className="flex flex-wrap items-baseline gap-3 border-y border-charcoal/10 py-4 tabular-nums">
               <span className="font-display text-3xl font-bold text-charcoal">
                 {formatLkr(finalPrice)}
               </span>
               {product.discountPercent > 0 && (
                 <>
-                  <span className="text-base text-charcoal/50 line-through">
+                  <span className="text-base text-mutedInk line-through">
                     {formatLkr(product.price)}
                   </span>
-                  <Badge variant="pink">Save {product.discountPercent}%</Badge>
+                  <span className="text-sm font-semibold text-neonPinkText">
+                    Save {product.discountPercent}%
+                  </span>
                 </>
               )}
+              <span
+                className={cn(
+                  'ml-auto text-sm font-semibold',
+                  inStock ? 'text-emerald-700' : 'text-red-700',
+                )}
+              >
+                {inStock ? `${product.stock} in stock` : 'Out of stock'}
+              </span>
             </div>
 
-            <p className="text-sm leading-relaxed text-charcoal/80">{product.description}</p>
+            <p className="max-w-[60ch] text-base leading-relaxed text-charcoal/85">
+              {product.description}
+            </p>
 
             {product.vehicleManufacturer && (
-              <p className="text-xs font-medium text-charcoal/70">
-                Real vehicle marque:{' '}
+              <p className="text-sm text-mutedInk">
+                Full-size marque archive:{' '}
                 <Link
                   to={`/real-cars/${product.vehicleManufacturer.slug}`}
                   className="font-semibold text-neonPinkText hover:underline"
@@ -277,52 +287,65 @@ export function ProductDetailPage() {
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <div className="inline-flex h-11 items-center rounded-xl border border-charcoal/20 bg-surfaceWhite">
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center gap-3">
+                <div className="inline-flex h-12 items-center rounded-xl border border-charcoal/20 bg-surfaceWhite tabular-nums">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    disabled={!inStock || quantity <= 1}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="px-3.5 text-charcoal disabled:opacity-40"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="min-w-8 text-center text-sm font-semibold">{quantity}</span>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    disabled={!inStock || quantity >= product.stock}
+                    onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                    className="px-3.5 text-charcoal disabled:opacity-40"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <Button
+                  variant="primary"
+                  size="lg"
+                  disabled={!inStock}
+                  onClick={handleAddToCart}
+                  leftIcon={<ShoppingBag className="h-4 w-4" />}
+                  className="flex-1"
+                >
+                  Add to Cart
+                </Button>
+
                 <button
                   type="button"
-                  aria-label="Decrease quantity"
-                  disabled={!inStock || quantity <= 1}
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-3 text-charcoal disabled:opacity-40"
+                  onClick={() => toggleWishlist(product._id)}
+                  aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                  aria-pressed={isWishlisted}
+                  className={cn(
+                    'inline-flex h-12 w-12 items-center justify-center rounded-xl border transition-colors duration-150',
+                    isWishlisted
+                      ? 'border-neonPinkStrong bg-lightPink text-neonPinkText'
+                      : 'border-charcoal/20 bg-surfaceWhite text-charcoal hover:bg-lightGrey',
+                  )}
                 >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="min-w-8 text-center text-sm font-semibold">{quantity}</span>
-                <button
-                  type="button"
-                  aria-label="Increase quantity"
-                  disabled={!inStock || quantity >= product.stock}
-                  onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  className="px-3 text-charcoal disabled:opacity-40"
-                >
-                  <Plus className="h-4 w-4" />
+                  <Heart className={cn('h-5 w-5', isWishlisted && 'fill-current')} />
                 </button>
               </div>
 
               <Button
-                variant="primary"
+                variant="secondary"
                 size="lg"
                 disabled={!inStock}
-                onClick={handleAddToCart}
-                leftIcon={<ShoppingBag className="h-4 w-4" />}
+                onClick={handleBuyNow}
+                className="w-full"
               >
-                Add to Cart
-              </Button>
-              <Button variant="secondary" size="lg" disabled={!inStock} onClick={handleBuyNow}>
                 Buy Now
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => toggleWishlist(product._id)}
-                leftIcon={
-                  <Heart
-                    className={`h-4 w-4 ${isWishlisted ? 'fill-current text-neonPinkText' : ''}`}
-                  />
-                }
-              >
-                {isWishlisted ? 'Saved' : 'Wishlist'}
               </Button>
             </div>
 
@@ -330,11 +353,15 @@ export function ProductDetailPage() {
           </div>
         </div>
 
-        <section className="mt-14">
-          <SectionHeading eyebrow="Model Details" title="Specifications" />
+        <section className="mt-16">
+          <SectionHeading title="Model specifications" />
           <DataTable
             columns={[
-              { key: 'label', header: 'Attribute', render: (r) => <strong>{r.label}</strong> },
+              {
+                key: 'label',
+                header: 'Attribute',
+                render: (r) => <span className="font-semibold text-charcoal">{r.label}</span>,
+              },
               { key: 'value', header: 'Detail', render: (r) => r.value },
             ]}
             rows={specRows}
@@ -342,41 +369,43 @@ export function ProductDetailPage() {
           />
         </section>
 
-        <section className="mt-14">
+        <section className="mt-16">
           <SectionHeading
-            eyebrow="Collector Feedback"
-            title="Verified Customer Reviews"
+            title="Verified buyer reviews"
             subtitle="Only customers who have purchased this model can submit reviews."
           />
           {reviews.length === 0 ? (
-            <Card>
-              <p className="text-sm text-charcoal/70">
+            <div className="rounded-2xl border border-charcoal/10 bg-lightGrey/60 p-6">
+              <p className="text-base text-mutedInk">
                 No verified reviews yet for this miniature car.
               </p>
-            </Card>
+            </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {reviews.map((rev) => (
-                <Card key={rev._id}>
+                <article
+                  key={rev._id}
+                  className="rounded-2xl border border-charcoal/10 bg-surfaceWhite p-6"
+                >
                   <div className="flex items-center gap-1 text-amber-500">
                     {Array.from({ length: rev.rating }).map((_, i) => (
                       <Star key={i} className="h-4 w-4 fill-current" />
                     ))}
                   </div>
-                  <h3 className="mt-2 font-display text-base font-bold text-charcoal">
+                  <h3 className="mt-3 font-display text-base font-bold text-charcoal">
                     {rev.title}
                   </h3>
-                  <p className="mt-1 text-sm text-charcoal/80">{rev.comment}</p>
-                  <p className="mt-2 text-xs text-charcoal/60">— {rev.user?.name ?? 'Buyer'}</p>
-                </Card>
+                  <p className="mt-2 text-base text-mutedInk">{rev.comment}</p>
+                  <p className="mt-3 text-sm text-charcoal/65">{rev.user?.name ?? 'Buyer'}</p>
+                </article>
               ))}
             </div>
           )}
 
           {user && (
-            <Card className="mt-6">
-              <h3 className="font-display text-base font-bold text-charcoal">
-                Write a Verified Buyer Review
+            <div className="mt-8 rounded-2xl border border-charcoal/10 bg-surfaceWhite p-6">
+              <h3 className="font-display text-lg font-bold text-charcoal">
+                Write a verified buyer review
               </h3>
               <form
                 onSubmit={(e: FormEvent) => {
@@ -387,9 +416,9 @@ export function ProductDetailPage() {
                     comment: reviewComment.trim(),
                   });
                 }}
-                className="mt-4 space-y-3"
+                className="mt-4 space-y-4"
               >
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <Select
                     label="Rating"
                     value={reviewRating}
@@ -421,15 +450,15 @@ export function ProductDetailPage() {
                   Submit Review
                 </Button>
               </form>
-            </Card>
+            </div>
           )}
         </section>
 
         <AdSlotWrapper slotKey="product_mid" />
 
         {relatedProducts.length > 0 && (
-          <section className="mt-14">
-            <SectionHeading eyebrow="You May Also Like" title="Related Miniature Cars" />
+          <section className="mt-16">
+            <SectionHeading title="Related miniature cars" />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {relatedProducts.map((item) => {
                 const card = mapProductToCard(item);
@@ -455,8 +484,8 @@ export function ProductDetailPage() {
         )}
 
         {recentOthers.length > 0 && (
-          <section className="mt-14">
-            <SectionHeading eyebrow="Your History" title="Recently Viewed" />
+          <section className="mt-16">
+            <SectionHeading title="Recently viewed" />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {recentOthers.map((card) => (
                 <ProductCard

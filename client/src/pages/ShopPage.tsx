@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Filter, RotateCcw } from 'lucide-react';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import {
   Breadcrumbs,
   Button,
-  Card,
   CardSkeleton,
   EmptyState,
   ErrorState,
@@ -27,12 +26,14 @@ import {
   fetchProducts,
   mapProductToCard,
 } from '@/services/publicApi';
+import { cn } from '@/utils/cn';
 
 const SCALE_OPTIONS = [
-  { label: '1:18 Scale', value: '1:18' },
-  { label: '1:24 Scale', value: '1:24' },
-  { label: '1:43 Scale', value: '1:43' },
-  { label: '1:64 Scale', value: '1:64' },
+  { label: 'All scales', value: '' },
+  { label: '1:18', value: '1:18' },
+  { label: '1:24', value: '1:24' },
+  { label: '1:43', value: '1:43' },
+  { label: '1:64', value: '1:64' },
 ];
 
 const CONDITION_OPTIONS = [
@@ -54,6 +55,7 @@ export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addItem, toggleWishlist, wishlistIds } = useCart();
   const { showToast } = useToast();
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const urlQuery = searchParams.get('q') ?? '';
   const [searchInput, setSearchInput] = useState(urlQuery);
@@ -150,135 +152,175 @@ export function ShopPage() {
       <PageLayout>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Mini Car Shop' }]} />
 
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-8 flex flex-col gap-5 border-b border-charcoal/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-display text-3xl font-extrabold text-charcoal">
-              Explore Our Mini Car Collection
+            <h1 className="font-display text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+              Die-cast scale collection
             </h1>
-            <p className="mt-1.5 text-sm text-charcoal/70">
-              Server-side filtered die-cast scale models priced in Sri Lankan Rupees (LKR).
+            <p className="mt-2 max-w-[54ch] text-base text-mutedInk">
+              Filter inspected collector models by scale, die-cast maker, marque, and LKR budget.
             </p>
           </div>
-          <div className="w-full sm:w-56">
-            <Select
-              label="Sort by"
-              value={sort}
-              onChange={(e) => updateParam('sort', e.target.value)}
-              options={SORT_OPTIONS}
-            />
+          <div className="flex items-end gap-3">
+            <div className="w-full sm:w-56">
+              <Select
+                label="Sort by"
+                value={sort}
+                onChange={(e) => updateParam('sort', e.target.value)}
+                options={SORT_OPTIONS}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              leftIcon={<SlidersHorizontal className="h-4 w-4" />}
+              className="lg:hidden"
+            >
+              Filters
+            </Button>
           </div>
+        </div>
+
+        {/* Scale segmented switcher */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filter by scale"
+            className="inline-flex flex-wrap gap-1 rounded-xl border border-charcoal/10 bg-lightGrey p-1 tabular-nums"
+          >
+            {SCALE_OPTIONS.map((opt) => {
+              const selected = scale === opt.value;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => updateParam('scale', opt.value)}
+                  className={cn(
+                    'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
+                    selected
+                      ? 'bg-surfaceWhite font-semibold text-charcoal shadow-card'
+                      : 'text-mutedInk hover:text-charcoal',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {productsQuery.data && (
+            <p className="text-sm font-medium text-mutedInk tabular-nums">
+              Showing {productsQuery.data.items.length} of{' '}
+              {productsQuery.data.meta?.totalItems ?? productsQuery.data.items.length} models
+            </p>
+          )}
         </div>
 
         <AdSlotWrapper slotKey="shop_above_grid" />
 
-        <div className="grid gap-8 lg:grid-cols-12">
-          {/* Sidebar Filters */}
-          <aside className="lg:col-span-3 space-y-6">
-            <Card padding="md">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                  <Filter className="h-4 w-4 text-neonPinkText" aria-hidden="true" />
-                  Filters
-                </h2>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-neonPinkText hover:underline"
-                >
-                  <RotateCcw className="h-3 w-3" /> Reset
-                </button>
-              </div>
+        <div className="grid gap-10 lg:grid-cols-12">
+          {/* Hairline Filter Rail */}
+          <aside
+            className={cn(
+              'space-y-6 lg:col-span-3 lg:block lg:border-r lg:border-charcoal/10 lg:pr-6',
+              mobileFiltersOpen ? 'block' : 'hidden',
+            )}
+          >
+            <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
+              <h2 className="font-display text-base font-bold text-charcoal">Refine results</h2>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 text-sm font-medium text-neonPinkText hover:underline"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Reset
+              </button>
+            </div>
 
-              <div className="space-y-4">
+            <div className="space-y-4">
+              <Input
+                label="Search models"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Porsche, GT-R, 1:18..."
+              />
+
+              <Select
+                label="Category"
+                value={category}
+                onChange={(e) => updateParam('category', e.target.value)}
+                placeholderOption="All Categories"
+                options={(categoriesQuery.data ?? []).map((c) => ({
+                  label: c.name,
+                  value: c.slug,
+                }))}
+              />
+
+              <Select
+                label="Vehicle Manufacturer"
+                value={manufacturer}
+                onChange={(e) => updateParam('manufacturer', e.target.value)}
+                placeholderOption="All Manufacturers"
+                options={(mfgQuery.data ?? []).map((m) => ({
+                  label: m.name,
+                  value: m.slug,
+                }))}
+              />
+
+              <Select
+                label="Die-Cast Brand"
+                value={brand}
+                onChange={(e) => updateParam('brand', e.target.value)}
+                placeholderOption="All Brands"
+                options={(brandsQuery.data ?? []).map((b) => ({
+                  label: b.name,
+                  value: b.slug,
+                }))}
+              />
+
+              <Select
+                label="Condition"
+                value={condition}
+                onChange={(e) => updateParam('condition', e.target.value)}
+                placeholderOption="Any Condition"
+                options={CONDITION_OPTIONS}
+              />
+
+              <Select
+                label="Availability"
+                value={inStock}
+                onChange={(e) => updateParam('inStock', e.target.value)}
+                placeholderOption="All Items"
+                options={[
+                  { label: 'In Stock Only', value: 'true' },
+                  { label: 'Out of Stock', value: 'false' },
+                ]}
+              />
+
+              <div className="grid grid-cols-2 gap-2.5">
                 <Input
-                  label="Search models"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Porsche, GT-R, 1:18..."
+                  label="Min LKR"
+                  type="number"
+                  min={0}
+                  value={minPrice}
+                  onChange={(e) => updateParam('minPrice', e.target.value)}
+                  placeholder="0"
                 />
-
-                <Select
-                  label="Category"
-                  value={category}
-                  onChange={(e) => updateParam('category', e.target.value)}
-                  placeholderOption="All Categories"
-                  options={(categoriesQuery.data ?? []).map((c) => ({
-                    label: c.name,
-                    value: c.slug,
-                  }))}
+                <Input
+                  label="Max LKR"
+                  type="number"
+                  min={0}
+                  value={maxPrice}
+                  onChange={(e) => updateParam('maxPrice', e.target.value)}
+                  placeholder="100000"
                 />
-
-                <Select
-                  label="Vehicle Manufacturer"
-                  value={manufacturer}
-                  onChange={(e) => updateParam('manufacturer', e.target.value)}
-                  placeholderOption="All Manufacturers"
-                  options={(mfgQuery.data ?? []).map((m) => ({
-                    label: m.name,
-                    value: m.slug,
-                  }))}
-                />
-
-                <Select
-                  label="Die-Cast Brand"
-                  value={brand}
-                  onChange={(e) => updateParam('brand', e.target.value)}
-                  placeholderOption="All Brands"
-                  options={(brandsQuery.data ?? []).map((b) => ({
-                    label: b.name,
-                    value: b.slug,
-                  }))}
-                />
-
-                <Select
-                  label="Scale"
-                  value={scale}
-                  onChange={(e) => updateParam('scale', e.target.value)}
-                  placeholderOption="All Scales"
-                  options={SCALE_OPTIONS}
-                />
-
-                <Select
-                  label="Condition"
-                  value={condition}
-                  onChange={(e) => updateParam('condition', e.target.value)}
-                  placeholderOption="Any Condition"
-                  options={CONDITION_OPTIONS}
-                />
-
-                <Select
-                  label="Availability"
-                  value={inStock}
-                  onChange={(e) => updateParam('inStock', e.target.value)}
-                  placeholderOption="All Items"
-                  options={[
-                    { label: 'In Stock Only', value: 'true' },
-                    { label: 'Out of Stock', value: 'false' },
-                  ]}
-                />
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Input
-                    label="Min LKR"
-                    type="number"
-                    min={0}
-                    value={minPrice}
-                    onChange={(e) => updateParam('minPrice', e.target.value)}
-                    placeholder="0"
-                  />
-                  <Input
-                    label="Max LKR"
-                    type="number"
-                    min={0}
-                    value={maxPrice}
-                    onChange={(e) => updateParam('maxPrice', e.target.value)}
-                    placeholder="100000"
-                  />
-                </div>
               </div>
-            </Card>
+            </div>
 
-            <div className="hidden lg:block">
+            <div className="hidden pt-4 lg:block">
               <AdSlotWrapper slotKey="shop_sidebar" variant="sidebar" fallbackMinHeight={250} />
             </div>
           </aside>
@@ -305,10 +347,6 @@ export function ShopPage() {
               />
             ) : (
               <>
-                <p className="mb-4 text-xs font-medium text-charcoal/65">
-                  Showing {productsQuery.data.items.length} of{' '}
-                  {productsQuery.data.meta?.totalItems ?? productsQuery.data.items.length} models
-                </p>
                 <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {productsQuery.data.items.map((item) => {
                     const card = mapProductToCard(item);
@@ -337,12 +375,6 @@ export function ShopPage() {
                 />
               </>
             )}
-
-            <div className="mt-8 flex justify-center">
-              <Button variant="ghost" size="sm" onClick={resetFilters}>
-                Clear Filters
-              </Button>
-            </div>
           </div>
         </div>
 

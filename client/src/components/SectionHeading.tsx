@@ -7,14 +7,15 @@ export interface SectionHeadingProps {
   subtitle?: string;
   action?: ReactNode;
   align?: 'left' | 'center';
+  tone?: 'light' | 'dark';
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
   subtitle,
   action,
   align = 'left',
+  tone = 'light',
 }: SectionHeadingProps) {
   return (
     <div
@@ -25,14 +26,25 @@ export function SectionHeading({
           : 'sm:flex-row sm:items-end sm:justify-between',
       )}
     >
-      <div className={align === 'center' ? 'max-w-2xl' : 'max-w-2xl'}>
-        {eyebrow && (
-          <p className="mb-1.5 text-xs font-bold uppercase tracking-widest text-neonPinkText">
-            {eyebrow}
+      <div className="max-w-2xl">
+        <h2
+          className={cn(
+            'font-display text-2xl font-bold tracking-tight sm:text-3xl',
+            tone === 'dark' ? 'text-surfaceWhite' : 'text-charcoal',
+          )}
+        >
+          {title}
+        </h2>
+        {subtitle && (
+          <p
+            className={cn(
+              'mt-2 max-w-[60ch] text-base leading-relaxed',
+              tone === 'dark' ? 'text-surfaceWhite/75' : 'text-mutedInk',
+            )}
+          >
+            {subtitle}
           </p>
         )}
-        <h2 className="font-display text-2xl font-bold text-charcoal sm:text-3xl">{title}</h2>
-        {subtitle && <p className="mt-2 text-sm leading-relaxed text-charcoal/70">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

@@ -11,12 +11,12 @@ export function CookieConsentBanner() {
   return (
     <section
       aria-label="Cookie preferences banner"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-charcoal/15 bg-surfaceWhite/95 px-4 py-4 shadow-2xl backdrop-blur-md sm:px-6"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-charcoal/15 bg-surfaceWhite px-4 py-4 shadow-popover sm:px-6"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <Cookie className="mt-0.5 h-5 w-5 shrink-0 text-neonPinkText" aria-hidden="true" />
-          <div className="text-xs leading-relaxed text-charcoal/85 sm:text-sm">
+          <div className="text-sm leading-relaxed text-charcoal/85">
             <p className="font-semibold text-charcoal">Privacy &amp; Cookie Settings</p>
             <p className="mt-0.5">
               Essential cookies keep your cart and account secure. Optional advertising cookies
@@ -29,7 +29,7 @@ export function CookieConsentBanner() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {status !== 'unset' && (
             <Button variant="ghost" size="sm" onClick={closePreferences}>
               Cancel

@@ -4,15 +4,7 @@ import { Mail, MapPin, Phone } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import {
-  Breadcrumbs,
-  Button,
-  Card,
-  Input,
-  PageLayout,
-  SectionHeading,
-  Textarea,
-} from '@/components';
+import { Breadcrumbs, Button, Input, PageLayout, Textarea } from '@/components';
 import { AdSlotWrapper } from '@/components/AdSlotWrapper';
 import { useToast } from '@/hooks/useToast';
 import { fetchPublicSettings, submitContactMessage } from '@/services/publicApi';
@@ -71,48 +63,48 @@ export function ContactPage() {
       <PageLayout narrow>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Contact' }]} />
 
-        <SectionHeading
-          eyebrow="Get in Touch"
-          title="Contact Mini Car World"
-          subtitle="Questions about scale availability, islandwide delivery, or vehicle data citations? Send us a note."
-        />
+        <div className="mb-10 border-b border-charcoal/10 pb-6">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+            Contact Mini Car World
+          </h1>
+          <p className="mt-2 max-w-[58ch] text-base text-mutedInk">
+            Questions about scale availability, islandwide delivery, or vehicle data citations? Send
+            us a note.
+          </p>
+        </div>
 
-        <div className="grid gap-8 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-5">
-            <Card>
-              <div className="space-y-4 text-sm">
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-5 w-5 text-neonPinkText" />
-                  <div>
-                    <p className="font-semibold text-charcoal">Location</p>
-                    <p className="text-charcoal/70">
-                      {settingsQuery.data?.storeAddress ?? 'Colombo, Sri Lanka'}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Mail className="mt-0.5 h-5 w-5 text-neonPinkText" />
-                  <div>
-                    <p className="font-semibold text-charcoal">Email</p>
-                    <p className="text-charcoal/70">
-                      {settingsQuery.data?.contactEmail ?? 'hello@minicarworld.lk'}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Phone className="mt-0.5 h-5 w-5 text-neonPinkText" />
-                  <div>
-                    <p className="font-semibold text-charcoal">Phone</p>
-                    <p className="text-charcoal/70">
-                      {settingsQuery.data?.contactPhone ?? '+94 11 234 5678'}
-                    </p>
-                  </div>
-                </div>
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="space-y-6 md:col-span-5 md:border-r md:border-charcoal/10 md:pr-8">
+            <div className="flex items-start gap-3.5">
+              <MapPin className="mt-0.5 h-5 w-5 text-neonPinkText" />
+              <div>
+                <p className="font-display text-base font-semibold text-charcoal">Location</p>
+                <p className="mt-1 text-sm text-mutedInk">
+                  {settingsQuery.data?.storeAddress ?? 'Colombo, Sri Lanka'}
+                </p>
               </div>
-            </Card>
+            </div>
+            <div className="flex items-start gap-3.5">
+              <Mail className="mt-0.5 h-5 w-5 text-neonPinkText" />
+              <div>
+                <p className="font-display text-base font-semibold text-charcoal">Email</p>
+                <p className="mt-1 text-sm text-mutedInk">
+                  {settingsQuery.data?.contactEmail ?? 'hello@minicarworld.lk'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3.5">
+              <Phone className="mt-0.5 h-5 w-5 text-neonPinkText" />
+              <div>
+                <p className="font-display text-base font-semibold text-charcoal">Phone</p>
+                <p className="mt-1 text-sm text-mutedInk tabular-nums">
+                  {settingsQuery.data?.contactPhone ?? '+94 11 234 5678'}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <Card className="md:col-span-7">
+          <div className="md:col-span-7">
             <form
               onSubmit={handleSubmit((values) => mutation.mutate(values))}
               className="space-y-4"
@@ -147,7 +139,7 @@ export function ContactPage() {
                 Send Message
               </Button>
             </form>
-          </Card>
+          </div>
         </div>
 
         <AdSlotWrapper slotKey="static_page_banner" />

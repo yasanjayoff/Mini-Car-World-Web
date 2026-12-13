@@ -18,7 +18,7 @@ vi.mock('@/services/publicApi', async () => {
 });
 
 describe('Phase 3 Public Layout & Navigation', () => {
-  it('renders sticky navbar with all primary links and cart badge', () => {
+  it('renders single-line navbar with primary links and brand link', () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <HelmetProvider>
@@ -44,13 +44,12 @@ describe('Phase 3 Public Layout & Navigation', () => {
       </HelmetProvider>,
     );
 
+    expect(screen.getByRole('link', { name: /mini car world/i })).toBeInTheDocument();
     const nav = within(screen.getByRole('navigation', { name: 'Primary Navigation' }));
-    expect(nav.getByRole('link', { name: 'Home' })).toBeInTheDocument();
-    expect(nav.getByRole('link', { name: 'Mini Car Shop' })).toBeInTheDocument();
+    expect(nav.getByRole('link', { name: 'Shop' })).toBeInTheDocument();
     expect(nav.getByRole('link', { name: 'Real Cars' })).toBeInTheDocument();
-    expect(nav.getByRole('link', { name: 'Car Comparison' })).toBeInTheDocument();
-    expect(nav.getByRole('link', { name: 'Blog / News' })).toBeInTheDocument();
-    expect(nav.getByRole('link', { name: 'About Us' })).toBeInTheDocument();
-    expect(nav.getByRole('link', { name: 'Contact' })).toBeInTheDocument();
+    expect(nav.getByRole('link', { name: 'Compare' })).toBeInTheDocument();
+    expect(nav.getByRole('link', { name: 'Journal' })).toBeInTheDocument();
+    expect(nav.getByRole('link', { name: 'About' })).toBeInTheDocument();
   });
 });

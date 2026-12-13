@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
-import { Button, Card, Checkbox, Input, PageLayout, SectionHeading } from '@/components';
+import { Button, Checkbox, Input, PageLayout } from '@/components';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import type { ApiEnvelope } from '@/services/api';
@@ -59,67 +59,67 @@ export function LoginPage() {
       <Helmet>
         <title>Sign In | Mini Car World</title>
       </Helmet>
-      <PageLayout narrow className="py-12">
-        <div className="mx-auto max-w-md">
-          <SectionHeading
-            eyebrow="Customer Account"
-            title="Sign In to Mini Car World"
-            subtitle="Access your orders, wishlist, and checkout."
-          />
-          <Card>
-            <form
-              onSubmit={handleSubmit((vals) => mutation.mutate(vals))}
-              className="space-y-4"
-              noValidate
-            >
-              <Input
-                label="Email Address"
-                type="email"
-                required
-                autoComplete="email"
-                {...register('email')}
-                error={errors.email?.message}
-              />
-              <Input
-                label="Password"
-                type="password"
-                required
-                autoComplete="current-password"
-                {...register('password')}
-                error={errors.password?.message}
-              />
+      <PageLayout narrow className="py-16">
+        <div className="mx-auto max-w-md rounded-2xl border border-charcoal/10 bg-surfaceWhite p-8">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
+            Sign in to Mini Car World
+          </h1>
+          <p className="mt-2 text-base text-mutedInk">
+            Access your orders, wishlist, and saved delivery addresses.
+          </p>
 
-              <div className="flex items-center justify-between">
-                <Checkbox label="Remember me" {...register('rememberMe')} />
-                <Link
-                  to="/forgot-password"
-                  className="text-xs font-semibold text-neonPinkText hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
+          <form
+            onSubmit={handleSubmit((vals) => mutation.mutate(vals))}
+            className="mt-6 space-y-4"
+            noValidate
+          >
+            <Input
+              label="Email Address"
+              type="email"
+              required
+              autoComplete="email"
+              {...register('email')}
+              error={errors.email?.message}
+            />
+            <Input
+              label="Password"
+              type="password"
+              required
+              autoComplete="current-password"
+              {...register('password')}
+              error={errors.password?.message}
+            />
 
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                className="w-full"
-                isLoading={mutation.isPending}
-              >
-                Sign In
-              </Button>
-            </form>
-
-            <p className="mt-5 text-center text-sm text-charcoal/70">
-              New to Mini Car World?{' '}
+            <div className="flex items-center justify-between">
+              <Checkbox label="Remember me" {...register('rememberMe')} />
               <Link
-                to={`/register${redirectPath !== '/' ? `?redirect=${encodeURIComponent(redirectPath)}` : ''}`}
-                className="font-semibold text-neonPinkText hover:underline"
+                to="/forgot-password"
+                className="text-sm font-medium text-neonPinkText hover:underline"
               >
-                Create an account
+                Forgot password?
               </Link>
-            </p>
-          </Card>
+            </div>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full"
+              isLoading={mutation.isPending}
+            >
+              Sign In
+            </Button>
+          </form>
+
+          <p className="mt-6 border-t border-charcoal/10 pt-5 text-center text-sm text-mutedInk">
+            New to Mini Car World?{' '}
+            <Link
+              to={`/register${redirectPath !== '/' ? `?redirect=${encodeURIComponent(redirectPath)}` : ''}`}
+              className="font-semibold text-neonPinkText hover:underline"
+            >
+              Create an account
+            </Link>
+          </p>
         </div>
       </PageLayout>
     </>
