@@ -26,6 +26,17 @@ Contrast notes against WCAG 2.1 AA (4.5:1 normal text, 3:1 large text/UI):
   - Accent text links on `#FFFFFF` or `#F4F5F7` surfaces use `--mcw-neon-pink-text: #B8236E` (~6.1:1 contrast on white).
   - Pastel Pink (`#E8A0C5`), Soft Cyan (`#A9DDEA`), and Light Pink (`#F8E6EF`) surfaces always pair with `#15151A` Dark Charcoal text (>9:1 contrast).
 
+### Dark Mode WCAG AA Token Table (`html.dark`)
+Dark mode swaps `--mcw-*` CSS variables in `client/src/index.css` (`html.dark`) and toggles Tailwind `dark` class on `<html>` via `client/public/theme-init.js` and `ThemeProvider`:
+- Page Canvas (`--mcw-canvas-base`): `#171A24` (`23 26 36`) with a 3-color gradient (`--mcw-canvas-pink` `#301F30` -> `--mcw-canvas-bridge` `#222736` -> `--mcw-canvas-cyan` `#1A2E3A`) and subtle white ambient sheen (`rgb(255 255 255 / 0.06)`)
+- Elevated Surface (`--mcw-white` / `surfaceWhite`): `#1E222E` (`30 34 46`)
+- Subtle Secondary Surface (`--mcw-light-grey` / `lightGrey`): `#292E3D` (`41 46 61`)
+- Primary Ink (`--mcw-charcoal`): `#F1F3F9` (`241 243 249`) — 12.8:1 contrast on `#1E222E`
+- Muted Ink (`--mcw-muted-ink`): `#AEB4C6` (`174 180 198`) — 7.2:1 on `#1E222E`, 6.0:1 on `#292E3D`
+- Accent Link Text (`--mcw-neon-pink-text`): `#F782BC` (`247 130 188`) — 7.0:1 on `#1E222E`
+- Primary CTA Fill (`--mcw-neon-pink-strong`): `#C42978` (`196 41 120`) paired with `#FFFFFF` text (5.35:1 contrast)
+- Fixed dark showroom stages (Hero, Real Cars Encyclopedia, Newsletter banner, Footer, Admin sidebar) use `bg-obsidian` (`#0D0F15`) paired with immutable `text-white` so they keep high contrast regardless of theme.
+
 ## 4. Currency & Delivery Rules
 - All miniature car prices, discounts, delivery fees, and order totals are stored and displayed in **LKR** (`Rs.` / `LKR`).
 - Default delivery rules (configurable in Admin -> Site Settings): flat LKR 450 delivery fee, waived automatically on orders >= LKR 15,000.

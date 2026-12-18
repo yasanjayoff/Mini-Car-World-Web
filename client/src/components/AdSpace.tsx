@@ -35,7 +35,7 @@ export function AdSpace({
       data-ad-slot={slotKey}
       style={{ minHeight: `${minHeightPx}px` }}
       className={cn(
-        'my-6 flex w-full flex-col items-center justify-center rounded-xl border border-charcoal/10 bg-lightGrey/80 px-4 py-3 text-center',
+        'my-6 flex w-full flex-col items-center justify-center rounded-xl border border-charcoal/10 bg-surfaceWhite/55 px-4 py-3 text-center backdrop-blur-sm',
         variant === 'sidebar' && 'my-0 min-h-[250px]',
         className,
       )}

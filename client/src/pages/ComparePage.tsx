@@ -223,7 +223,7 @@ export function ComparePage() {
                       type="button"
                       onClick={() => removeCarAt(slotIdx)}
                       aria-label={`Remove vehicle ${slotIdx + 1}`}
-                      className="mb-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-charcoal/15 text-charcoal/70 transition-colors hover:bg-red-50 hover:text-red-700"
+                      className="mb-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-charcoal/15 text-charcoal/70 transition-colors hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/50 dark:hover:text-red-300"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -292,7 +292,7 @@ export function ComparePage() {
                             className={cn(
                               'px-4 py-3.5',
                               isBest
-                                ? 'bg-emerald-50/70 font-bold text-emerald-950'
+                                ? 'bg-emerald-50/70 font-bold text-emerald-950 dark:bg-emerald-950/45 dark:text-emerald-200'
                                 : 'text-charcoal/85',
                             )}
                           >

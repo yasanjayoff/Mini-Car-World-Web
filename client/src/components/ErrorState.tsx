@@ -11,9 +11,9 @@ export function ErrorState({ title = 'Something went wrong', message, onRetry }:
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50/70 px-6 py-10 text-center"
+      className="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50/70 px-6 py-10 text-center dark:border-red-900/60 dark:bg-red-950/40"
     >
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-700">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300">
         <AlertTriangle className="h-6 w-6" />
       </div>
       <h3 className="font-display text-lg font-semibold text-charcoal">{title}</h3>

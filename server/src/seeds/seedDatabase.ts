@@ -13,9 +13,23 @@ import {
 import { sanitizeRichHtml } from '../utils/htmlSanitizer.js';
 
 const ACCESSED_DATE = '2026-12-07';
+const LEGACY_DEMO_PRODUCT_SLUGS = [
+  'porsche-911-gt3-rs-mcw-118',
+  'bugatti-bolide-track-118',
+  'mclaren-750s-pearl-pastel-118',
+  'bmw-m3-e30-118',
+  'bmw-m5-f90-competition-143',
+  'nissan-gtr-r35-nismo-124',
+  'honda-civic-type-r-fl5-164',
+  'toyota-gr86-zn8-164',
+  'ferrari-sf90-stradale-118',
+  'scuderia-f1-75-143',
+  'mercedes-amg-g63-124',
+  'porsche-356a-speedster-1957-118',
+];
 
 /**
- * Idempotently seeds categories, brands, manufacturers, demo die-cast products,
+ * Idempotently seeds categories, brands, manufacturers,
  * source-verified RealCar specs, original articles, FAQs, ad placements, and site settings.
  */
 export async function seedDatabase(): Promise<void> {
@@ -77,14 +91,12 @@ export async function seedDatabase(): Promise<void> {
     },
   ];
 
-  const categoryMap = new Map<string, string>();
   for (const cat of categoryDefs) {
-    const doc = await ProductCategory.findOneAndUpdate(
+    await ProductCategory.findOneAndUpdate(
       { slug: cat.slug },
       { ...cat, isActive: true },
       { upsert: true, new: true },
     );
-    categoryMap.set(cat.slug, doc._id.toString());
   }
 
   // 2. Die-cast Brands
@@ -127,14 +139,12 @@ export async function seedDatabase(): Promise<void> {
     },
   ];
 
-  const brandMap = new Map<string, string>();
   for (const b of brandDefs) {
-    const doc = await Brand.findOneAndUpdate(
+    await Brand.findOneAndUpdate(
       { slug: b.slug },
       { ...b, isActive: true },
       { upsert: true, new: true },
     );
-    brandMap.set(b.slug, doc._id.toString());
   }
 
   // 3. Real Car Manufacturers (Section 6)
@@ -205,381 +215,6 @@ export async function seedDatabase(): Promise<void> {
       { upsert: true, new: true },
     );
     mfgMap.set(m.slug, doc._id.toString());
-  }
-
-  // 4. Collectible Miniature Products (demo catalog in LKR)
-  const productDefs = [
-    {
-      name: 'Porsche 911 GT3 RS (MCW Edition) 1:18',
-      slug: 'porsche-911-gt3-rs-mcw-118',
-      description:
-        'Showroom pastel lavender collector edition with detailed rear swan-neck wing, ventilated fenders, and MCW collector plate.',
-      brandSlug: 'autoart',
-      categorySlug: 'supercars',
-      mfgSlug: 'porsche',
-      modelRepresented: 'Porsche 911 GT3 RS (992)',
-      scale: '1:18',
-      price: 54500,
-      discountPercent: 10,
-      stock: 8,
-      condition: 'Limited Edition',
-      material: 'Composite & Die-cast Metal',
-      colour: 'Pastel Lavender',
-      dimensions: '25.5 × 11.2 × 7.3 cm',
-      images: [
-        {
-          url: '/images/showcase/porsche-gt3rs-mcw.jpg',
-          alt: 'Porsche 911 GT3 RS MCW Edition rear profile',
-        },
-        {
-          url: '/images/showcase/porsche-gt3rs-badge.jpg',
-          alt: 'Porsche GT3 RS rear badge detail',
-        },
-      ],
-      specifications: {
-        'Opening Parts': 'Doors, Front Bonnet',
-        Steering: 'Poseable Front Wheels',
-        Packaging: 'Collector Window Box',
-      },
-      featured: true,
-      soldCount: 34,
-    },
-    {
-      name: 'Bugatti Bolide Track Hypercar 1:18',
-      slug: 'bugatti-bolide-track-118',
-      description:
-        'Aerodynamic X-tail track-focused miniature hypercar finished in French Racing Blue & Carbon.',
-      brandSlug: 'autoart',
-      categorySlug: 'racing-cars',
-      mfgSlug: null,
-      modelRepresented: 'Bugatti Bolide',
-      scale: '1:18',
-      price: 68500,
-      discountPercent: 0,
-      stock: 5,
-      condition: 'Mint Boxed',
-      material: 'Composite & Die-cast Metal',
-      colour: 'French Racing Blue',
-      dimensions: '26.2 × 11.4 × 6.1 cm',
-      images: [
-        {
-          url: '/images/showcase/bugatti-bolide.jpg',
-          alt: 'Bugatti Bolide miniature hypercar rear three-quarter view',
-        },
-      ],
-      specifications: {
-        'Rear Diffuser': 'Molded Carbon Texture',
-        Tires: 'Slick Track Rubber',
-        Base: 'Display Plinth Included',
-      },
-      featured: true,
-      soldCount: 27,
-    },
-    {
-      name: 'McLaren 750S Pearl Pastel Edition 1:18',
-      slug: 'mclaren-750s-pearl-pastel-118',
-      description:
-        'Ultra-clean pearl pink showroom finish featuring sculpted dihedral doors and detailed aerodynamic intakes.',
-      brandSlug: 'kyosho',
-      categorySlug: 'supercars',
-      mfgSlug: null,
-      modelRepresented: 'McLaren 750S',
-      scale: '1:18',
-      price: 49800,
-      discountPercent: 5,
-      stock: 6,
-      condition: 'New',
-      material: 'Die-cast Metal & ABS',
-      colour: 'Pearl Pastel Rose',
-      dimensions: '25.1 × 10.9 × 6.7 cm',
-      images: [
-        {
-          url: '/images/showcase/mclaren-pastel-front.jpg',
-          alt: 'McLaren Pearl Pastel supercar front fender close-up',
-        },
-      ],
-      specifications: {
-        Doors: 'Opening Dihedral',
-        Interior: 'Alcantara-Textured Cabin',
-        Base: 'Showroom Box',
-      },
-      featured: true,
-      soldCount: 19,
-    },
-    {
-      name: 'BMW M3 E30 Sport Evolution 1:18',
-      slug: 'bmw-m3-e30-118',
-      description:
-        'Iconic boxy-arch homologation classic finished in brilliant red with cross-spoke alloy wheels.',
-      brandSlug: 'minichamps',
-      categorySlug: 'classic-cars',
-      mfgSlug: 'bmw',
-      modelRepresented: 'BMW M3 (E30)',
-      scale: '1:18',
-      price: 42000,
-      discountPercent: 0,
-      stock: 11,
-      condition: 'New',
-      material: 'Die-cast Metal',
-      colour: 'Brilliant Red',
-      dimensions: '24.1 × 9.4 × 7.6 cm',
-      images: [
-        {
-          url: '/images/placeholders/diecast-studio.svg',
-          alt: 'BMW M3 E30 1:18 miniature placeholder',
-        },
-      ],
-      specifications: { Era: '1989–1991 Classic', Wheels: 'BBS Cross-Spoke Style', Scale: '1:18' },
-      featured: true,
-      soldCount: 42,
-    },
-    {
-      name: 'BMW M5 F90 Competition 1:43',
-      slug: 'bmw-m5-f90-competition-143',
-      description:
-        'Precision 1:43 collector saloon showcasing M Competition trim, quad exhausts, and carbon roof detail.',
-      brandSlug: 'minichamps',
-      categorySlug: 'luxury-cars',
-      mfgSlug: 'bmw',
-      modelRepresented: 'BMW M5 (F90)',
-      scale: '1:43',
-      price: 16500,
-      discountPercent: 0,
-      stock: 14,
-      condition: 'New',
-      material: 'Die-cast Metal & Acrylic Case',
-      colour: 'Frozen Marina Bay Blue',
-      dimensions: '11.5 × 4.6 × 3.4 cm',
-      images: [
-        {
-          url: '/images/placeholders/diecast-studio.svg',
-          alt: 'BMW M5 F90 1:43 miniature placeholder',
-        },
-      ],
-      specifications: { Display: 'Acrylic Showcase Cover', Scale: '1:43' },
-      featured: false,
-      soldCount: 16,
-    },
-    {
-      name: 'Nissan GT-R R35 NISMO 1:24',
-      slug: 'nissan-gtr-r35-nismo-124',
-      description:
-        'Widebody aerodynamic NISMO edition with red pinstripes, carbon rear wing, and opening doors.',
-      brandSlug: 'kyosho',
-      categorySlug: 'jdm-cars',
-      mfgSlug: 'nissan',
-      modelRepresented: 'Nissan GT-R (R35)',
-      scale: '1:24',
-      price: 18900,
-      discountPercent: 12,
-      stock: 3,
-      condition: 'New',
-      material: 'Die-cast Metal',
-      colour: 'Stealth Grey',
-      dimensions: '19.5 × 7.9 × 5.7 cm',
-      images: [
-        {
-          url: '/images/placeholders/jdm-studio.svg',
-          alt: 'Nissan GT-R R35 NISMO 1:24 placeholder',
-        },
-      ],
-      specifications: { Series: 'JDM Legends', 'Opening Parts': 'Doors & Bonnet' },
-      featured: true,
-      soldCount: 38,
-    },
-    {
-      name: 'Honda Civic Type R FL5 1:64',
-      slug: 'honda-civic-type-r-fl5-164',
-      description:
-        'Championship White 1:64 pocket collectible with rubber Real Riders tires and detailed Type R wing.',
-      brandSlug: 'tomica',
-      categorySlug: 'jdm-cars',
-      mfgSlug: 'honda',
-      modelRepresented: 'Honda Civic Type R (FL5)',
-      scale: '1:64',
-      price: 3450,
-      discountPercent: 0,
-      stock: 25,
-      condition: 'New',
-      material: 'Die-cast Metal',
-      colour: 'Championship White',
-      dimensions: '7.2 × 3.0 × 2.3 cm',
-      images: [
-        {
-          url: '/images/placeholders/jdm-studio.svg',
-          alt: 'Honda Civic Type R FL5 1:64 placeholder',
-        },
-      ],
-      specifications: { Scale: '1:64', Suspension: 'Working Spring Suspension' },
-      featured: false,
-      soldCount: 51,
-    },
-    {
-      name: 'Toyota GR86 ZN8 Cup Edition 1:64',
-      slug: 'toyota-gr86-zn8-164',
-      description:
-        'Lightweight rear-wheel-drive coupe replica in Spark Red with black multi-spoke wheels.',
-      brandSlug: 'hot-wheels',
-      categorySlug: 'sports-cars',
-      mfgSlug: 'toyota',
-      modelRepresented: 'Toyota GR86 (ZN8)',
-      scale: '1:64',
-      price: 2950,
-      discountPercent: 0,
-      stock: 2,
-      condition: 'New',
-      material: 'Die-cast Metal',
-      colour: 'Spark Red',
-      dimensions: '6.9 × 2.9 × 2.1 cm',
-      images: [
-        { url: '/images/placeholders/jdm-studio.svg', alt: 'Toyota GR86 ZN8 1:64 placeholder' },
-      ],
-      specifications: { Tires: 'Rubber Tread', Chassis: 'Metal Base' },
-      featured: false,
-      soldCount: 29,
-    },
-    {
-      name: 'Ferrari SF90 Stradale Fiorano 1:18',
-      slug: 'ferrari-sf90-stradale-118',
-      description:
-        'Assetto Fiorano inspired livery with detailed mid-engine V8 bay and carbon-style splitters.',
-      brandSlug: 'bburago',
-      categorySlug: 'supercars',
-      mfgSlug: 'ferrari',
-      modelRepresented: 'Ferrari SF90 Stradale',
-      scale: '1:18',
-      price: 31500,
-      discountPercent: 8,
-      stock: 9,
-      condition: 'New',
-      material: 'Die-cast Metal',
-      colour: 'Rosso Corsa / Argento',
-      dimensions: '26.1 × 10.9 × 6.6 cm',
-      images: [
-        {
-          url: '/images/placeholders/diecast-studio.svg',
-          alt: 'Ferrari SF90 Stradale 1:18 placeholder',
-        },
-      ],
-      specifications: {
-        'Opening Parts': 'Doors, Engine Cover, Front Trunk',
-        License: 'Official Ferrari Licensed',
-      },
-      featured: true,
-      soldCount: 31,
-    },
-    {
-      name: 'Scuderia F1-75 Grand Prix Racer 1:43',
-      slug: 'scuderia-f1-75-143',
-      description:
-        'Ground-effect Formula 1 miniature featuring halo cockpit detail and Pirelli soft-compound tires.',
-      brandSlug: 'bburago',
-      categorySlug: 'formula-1-cars',
-      mfgSlug: 'ferrari',
-      modelRepresented: 'Ferrari F1-75',
-      scale: '1:43',
-      price: 7800,
-      discountPercent: 0,
-      stock: 17,
-      condition: 'New',
-      material: 'Die-cast Metal & ABS',
-      colour: 'Matte Rosso',
-      dimensions: '13.0 × 4.6 × 2.7 cm',
-      images: [
-        {
-          url: '/images/placeholders/diecast-studio.svg',
-          alt: 'Formula 1 1:43 miniature placeholder',
-        },
-      ],
-      specifications: { Series: 'Formula 1', Case: 'Acrylic Display Box' },
-      featured: false,
-      soldCount: 44,
-    },
-    {
-      name: 'Mercedes-AMG G 63 Heritage SUV 1:24',
-      slug: 'mercedes-amg-g63-124',
-      description:
-        'Boxy luxury performance SUV replica with side-exit exhaust detailing and spare wheel carrier.',
-      brandSlug: 'bburago',
-      categorySlug: 'suvs',
-      mfgSlug: 'mercedes-benz',
-      modelRepresented: 'Mercedes-AMG G 63',
-      scale: '1:24',
-      price: 14500,
-      discountPercent: 0,
-      stock: 7,
-      condition: 'New',
-      material: 'Die-cast Metal',
-      colour: 'Obsidian Black',
-      dimensions: '20.2 × 8.5 × 8.1 cm',
-      images: [
-        {
-          url: '/images/placeholders/diecast-studio.svg',
-          alt: 'Mercedes-AMG G 63 1:24 placeholder',
-        },
-      ],
-      specifications: { Scale: '1:24', Doors: 'Opening Front Doors' },
-      featured: false,
-      soldCount: 15,
-    },
-    {
-      name: 'Porsche 356A Speedster 1957 1:18',
-      slug: 'porsche-356a-speedster-1957-118',
-      description:
-        'Pre-1960 open-top vintage roadster finished in silver metallic with tan leatherette interior.',
-      brandSlug: 'kyosho',
-      categorySlug: 'vintage-cars',
-      mfgSlug: 'porsche',
-      modelRepresented: 'Porsche 356A Speedster',
-      scale: '1:18',
-      price: 38900,
-      discountPercent: 0,
-      stock: 0,
-      condition: 'Pre-Owned',
-      material: 'Die-cast Metal',
-      colour: 'Silver Metallic',
-      dimensions: '22.0 × 9.2 × 6.8 cm',
-      images: [
-        {
-          url: '/images/placeholders/diecast-studio.svg',
-          alt: 'Porsche 356A Speedster 1:18 placeholder',
-        },
-      ],
-      specifications: { Vintage: '1957 Model', Condition: 'Collector Display Mint' },
-      featured: false,
-      soldCount: 12,
-    },
-  ];
-
-  const productMap = new Map<string, string>();
-  for (const p of productDefs) {
-    const doc = await Product.findOneAndUpdate(
-      { slug: p.slug },
-      {
-        name: p.name,
-        slug: p.slug,
-        description: p.description,
-        brand: brandMap.get(p.brandSlug),
-        category: categoryMap.get(p.categorySlug),
-        vehicleManufacturer: p.mfgSlug ? mfgMap.get(p.mfgSlug) : null,
-        modelRepresented: p.modelRepresented,
-        scale: p.scale,
-        price: p.price,
-        discountPercent: p.discountPercent,
-        stock: p.stock,
-        condition: p.condition,
-        material: p.material,
-        colour: p.colour,
-        dimensions: p.dimensions,
-        images: p.images,
-        specifications: p.specifications,
-        featured: p.featured,
-        soldCount: p.soldCount,
-        isActive: true,
-      },
-      { upsert: true, new: true },
-    );
-    productMap.set(p.slug, doc._id.toString());
   }
 
   // 5. Verified Generation-Specific Real Cars (Section 6 & Section 7)
@@ -1333,7 +968,6 @@ export async function seedDatabase(): Promise<void> {
       catSlug: 'collector-guides',
       tags: ['scales', '1:18', '1:64', 'collecting'],
       relatedCarSlugs: ['911-gt3-992'],
-      relatedProductSlugs: ['porsche-911-gt3-rs-mcw-118', 'honda-civic-type-r-fl5-164'],
       seoTitle: '1:18 vs 1:64 Scale Die-Cast Cars | Mini Car World',
       seoDescription:
         'Compare 1:18 and 1:64 miniature car scales for detail, display space, and collector value.',
@@ -1358,7 +992,6 @@ export async function seedDatabase(): Promise<void> {
       catSlug: 'collector-guides',
       tags: ['beginners', 'die-cast', 'care'],
       relatedCarSlugs: ['m5-f90'],
-      relatedProductSlugs: ['bmw-m3-e30-118', 'bugatti-bolide-track-118'],
       seoTitle: 'Best Miniature Cars for Collectors | Mini Car World',
       seoDescription:
         'Essential tips for selecting, grading, and displaying collectible die-cast cars.',
@@ -1381,7 +1014,6 @@ export async function seedDatabase(): Promise<void> {
       catSlug: 'automotive-history',
       tags: ['bmw', 'm-series', 'f90', 'e30'],
       relatedCarSlugs: ['m5-f90'],
-      relatedProductSlugs: ['bmw-m3-e30-118', 'bmw-m5-f90-competition-143'],
       seoTitle: 'Evolution of the BMW M Series | Mini Car World',
       seoDescription:
         'Explore how BMW M evolved from classic touring-car icons to the F90 M5 Competition.',
@@ -1404,7 +1036,6 @@ export async function seedDatabase(): Promise<void> {
       catSlug: 'automotive-history',
       tags: ['nissan', 'gt-r', 'r35', 'jdm'],
       relatedCarSlugs: ['gt-r-r35-nismo'],
-      relatedProductSlugs: ['nissan-gtr-r35-nismo-124'],
       seoTitle: 'Nissan GT-R Generations & R35 NISMO | Mini Car World',
       seoDescription: 'How the R35 Nissan GT-R NISMO combined takumi engineering and AWD grip.',
       status: 'published',
@@ -1423,7 +1054,6 @@ export async function seedDatabase(): Promise<void> {
       catSlug: 'motorsport-tech',
       tags: ['formula-1', 'aerodynamics'],
       relatedCarSlugs: [],
-      relatedProductSlugs: ['scuderia-f1-75-143'],
       seoTitle: 'Formula 1 Car Technology | Mini Car World',
       seoDescription: 'Overview of Formula 1 aerodynamics and hybrid engineering.',
       status: 'draft',
@@ -1444,7 +1074,7 @@ export async function seedDatabase(): Promise<void> {
         category: articleCatMap.get(a.catSlug),
         tags: a.tags,
         relatedCars: a.relatedCarSlugs.map((s) => realCarMap.get(s)).filter(Boolean),
-        relatedProducts: a.relatedProductSlugs.map((s) => productMap.get(s)).filter(Boolean),
+        relatedProducts: [],
         seoTitle: a.seoTitle,
         seoDescription: a.seoDescription,
         status: a.status,
@@ -1642,4 +1272,27 @@ export async function seedDatabase(): Promise<void> {
     },
     { upsert: true, new: true },
   );
+
+  const siteSettings = await SiteSettings.findOne({ key: 'default' }).select(
+    '+demoProductCleanupApplied',
+  );
+  if (siteSettings && !siteSettings.demoProductCleanupApplied) {
+    const legacyProducts = await Product.find({
+      slug: { $in: LEGACY_DEMO_PRODUCT_SLUGS },
+    })
+      .select('_id')
+      .lean();
+    const legacyProductIds = legacyProducts.map((product) => product._id);
+
+    if (legacyProductIds.length > 0) {
+      await Article.updateMany(
+        { relatedProducts: { $in: legacyProductIds } },
+        { $pull: { relatedProducts: { $in: legacyProductIds } } },
+      );
+      await Product.deleteMany({ _id: { $in: legacyProductIds } });
+    }
+
+    siteSettings.demoProductCleanupApplied = true;
+    await siteSettings.save();
+  }
 }

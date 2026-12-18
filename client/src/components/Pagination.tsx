@@ -40,7 +40,7 @@ export function Pagination({ page, totalPages, onPageChange }: PaginationProps) 
           className={cn(
             'inline-flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-colors',
             p === page
-              ? 'bg-neonPinkStrong text-surfaceWhite'
+              ? 'bg-neonPinkStrong text-white'
               : 'border border-charcoal/15 bg-surfaceWhite text-charcoal hover:bg-lightPink',
           )}
         >

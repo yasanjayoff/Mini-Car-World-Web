@@ -20,7 +20,14 @@ export interface IUser extends Document {
 
 const userSchema = new Schema<IUser>(
   {
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 100,
+      match: /^[\p{L}\p{M}]+(?:[ '-][\p{L}\p{M}]+)*$/u,
+    },
     email: {
       type: String,
       required: true,

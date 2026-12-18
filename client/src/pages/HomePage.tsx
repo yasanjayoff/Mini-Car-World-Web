@@ -1,11 +1,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Star } from 'lucide-react';
-import { useState } from 'react';
-import type { FormEvent } from 'react';
+import { ArrowRight, BookOpen, CheckCircle2, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent, PointerEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import encyclopediaStage from '@/assets/brand/encyclopedia-stage.jpg';
-import heroShowroom from '@/assets/brand/hero-showroom.jpg';
+import heroShowroom from '@/assets/brand/hero.jpg';
+import heroShowroomAlt from '@/assets/brand/hero-showroom-alt.jpg';
 import {
   Button,
   CarCard,
@@ -34,11 +35,54 @@ import { buildAbsoluteAssetUrl, buildCanonicalUrl } from '@/utils/seo';
 
 type CollectionTab = 'featured' | 'bestsellers' | 'newest';
 
+const HERO_SLIDES = [
+  {
+    src: heroShowroom,
+    alt: 'Three 1:18 scale die-cast supercars displayed on brushed dark slate',
+  },
+  {
+    src: heroShowroomAlt,
+    alt: 'Blue and pink sports cars in a dark Mini Car World showroom',
+  },
+] as const;
+
 export function HomePage() {
   const { addItem, toggleWishlist, wishlistIds } = useCart();
   const { showToast } = useToast();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [activeCollection, setActiveCollection] = useState<CollectionTab>('featured');
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+  const heroPointerStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setActiveHeroSlide((current) => (current + 1) % HERO_SLIDES.length);
+    }, 4000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const handleHeroPointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) {
+      return;
+    }
+    heroPointerStartX.current = event.clientX;
+  };
+
+  const handleHeroPointerUp = (event: PointerEvent<HTMLElement>) => {
+    const startX = heroPointerStartX.current;
+    heroPointerStartX.current = null;
+    if (startX === null) return;
+
+    const distance = event.clientX - startX;
+    if (Math.abs(distance) < 48) return;
+
+    event.preventDefault();
+    setActiveHeroSlide(
+      (current) =>
+        (current + (distance < 0 ? 1 : -1) + HERO_SLIDES.length) % HERO_SLIDES.length,
+    );
+  };
 
   const settingsQuery = useQuery({
     queryKey: ['public-settings'],
@@ -167,29 +211,54 @@ export function HomePage() {
       </Helmet>
 
       {/* Full-bleed showroom hero extending to y = 0 behind borderless header */}
-      <section className="relative flex min-h-[82dvh] items-end overflow-hidden bg-obsidian text-surfaceWhite lg:min-h-[88dvh] lg:items-center">
-        <img
-          src={heroShowroom}
-          alt="Three 1:18 scale die-cast supercars displayed on brushed dark slate"
-          className="absolute inset-0 h-full w-full object-cover object-right lg:object-center"
-        />
+      <section
+        className="mcw-home-hero relative flex min-h-[100dvh] items-end overflow-hidden text-white lg:items-center"
+      >
         <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/65 to-obsidian/30 lg:bg-gradient-to-r lg:from-obsidian/92 lg:via-obsidian/55 lg:to-transparent"
-        />
+          className="mcw-home-hero__media absolute inset-0"
+          onPointerDown={handleHeroPointerDown}
+          onPointerUp={handleHeroPointerUp}
+          onPointerCancel={() => {
+            heroPointerStartX.current = null;
+          }}
+        >
+          <div
+            className="mcw-home-hero__track"
+            style={{ transform: `translateX(-${activeHeroSlide * 100}%)` }}
+          >
+            {HERO_SLIDES.map((slide, index) => (
+              <div
+                key={slide.src}
+                className="mcw-home-hero__slide"
+                aria-hidden={activeHeroSlide !== index}
+              >
+                <img
+                  src={slide.src}
+                  alt={slide.alt}
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-cover object-[75%_center] sm:object-center"
+                />
+              </div>
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/65 to-obsidian/30 lg:bg-gradient-to-r lg:from-obsidian/92 lg:via-obsidian/55 lg:to-transparent"
+          />
+        </div>
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-28 sm:px-6 lg:px-8 lg:py-24">
           <div className="max-w-2xl">
-            <h1 className="animate-mcw-rise font-display text-4xl font-bold leading-[0.98] tracking-[-0.03em] text-surfaceWhite sm:text-6xl lg:text-7xl">
+            <h1 className="animate-mcw-rise font-display text-4xl font-bold leading-[0.98] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
               {heroTitle}
             </h1>
-            <p className="animate-mcw-rise-delay mt-5 max-w-[44ch] text-base leading-relaxed text-surfaceWhite/80 sm:text-lg">
+            <p className="animate-mcw-rise-delay mt-5 max-w-[44ch] text-base leading-relaxed text-white/80 sm:text-lg">
               {heroSubtitle}
             </p>
             <div className="animate-mcw-rise-delay mt-8">
               <Link
                 to="/shop"
-                className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-neonPinkStrong px-7 text-base font-semibold text-surfaceWhite shadow-glowPink transition-colors duration-150 hover:bg-[#a51e62]"
+                className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-neonPinkStrong px-7 text-base font-semibold text-white shadow-glowPink transition-colors duration-150 hover:bg-[#a51e62]"
               >
                 Explore mini cars
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -218,7 +287,7 @@ export function HomePage() {
               <div
                 role="tablist"
                 aria-label="Showroom collection views"
-                className="inline-flex rounded-xl border border-charcoal/10 bg-lightGrey p-1"
+                className="inline-flex rounded-xl border border-charcoal/10 bg-surfaceWhite/60 p-1 backdrop-blur-sm"
               >
                 {(
                   [
@@ -331,31 +400,27 @@ export function HomePage() {
         <AdSlotWrapper slotKey="home_mid_section" />
       </PageLayout>
 
-      {/* Full-bleed dark contrast stage for Real Cars Encyclopedia */}
-      <section className="mt-14 bg-obsidian text-surfaceWhite">
-        <div className="relative overflow-hidden border-b border-surfaceWhite/10">
+      {/* Full-bleed glass stage for Real Cars Encyclopedia */}
+      <section className="mcw-glass-stage mt-14 border-y border-charcoal/10">
+        <div className="relative overflow-hidden">
           <img
             src={encyclopediaStage}
             alt="Rim-lit satin gunmetal grand tourer in dark photo studio"
-            className="h-full w-full object-cover object-right opacity-65 sm:absolute sm:inset-0"
-          />
-          <div
-            aria-hidden="true"
-            className="hidden sm:block sm:absolute sm:inset-0 sm:bg-gradient-to-r sm:from-obsidian sm:via-obsidian/80 sm:to-obsidian/20"
+            className="mcw-glass-stage-image h-full w-full object-cover object-right opacity-25 dark:opacity-40 sm:absolute sm:inset-0"
           />
           <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
             <div className="max-w-xl">
-              <h2 className="font-display text-3xl font-bold tracking-tight text-surfaceWhite sm:text-4xl">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
                 Verified real car specifications
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-surfaceWhite/75">
+              <p className="mt-3 text-base leading-relaxed text-mutedInk">
                 Compare horsepower, acceleration, kerb weight, and chassis dimensions side by side
                 with source citations.
               </p>
               <div className="mt-6">
                 <Link
                   to="/compare"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-surfaceWhite px-5 text-sm font-semibold text-obsidian transition-colors duration-150 hover:bg-lightGrey"
+                  className="mcw-glass-surface inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold text-charcoal transition-colors duration-150 hover:bg-surfaceWhite dark:text-white"
                 >
                   Open car comparison
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -368,7 +433,7 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {popularCarsQuery.data?.items.map((car) => (
-              <CarCard key={car._id} car={mapCarToCard(car)} tone="dark" />
+              <CarCard key={car._id} car={mapCarToCard(car)} />
             ))}
           </div>
         </div>
@@ -390,17 +455,22 @@ export function HomePage() {
 
             <div className="grid gap-8 lg:grid-cols-12">
               {leadArticle && (
-                <article className="group flex flex-col overflow-hidden rounded-2xl border border-charcoal/10 bg-surfaceWhite lg:col-span-7">
+                <article className="mcw-glass-surface group flex flex-col overflow-hidden rounded-2xl lg:col-span-7">
                   <Link
                     to={`/blog/${leadArticle.slug}`}
-                    className="aspect-[16/10] overflow-hidden bg-lightGrey"
+                    aria-label={leadArticle.title}
+                    className="mcw-glass-placeholder aspect-[16/10] overflow-hidden"
                   >
-                    <img
-                      src={leadArticle.featuredImage || '/images/placeholders/editorial-studio.svg'}
-                      alt={leadArticle.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                    />
+                    {leadArticle.featuredImage ? (
+                      <img
+                        src={leadArticle.featuredImage}
+                        alt={leadArticle.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <BookOpen className="h-12 w-12 opacity-75" aria-hidden="true" strokeWidth={1.5} />
+                    )}
                   </Link>
                   <div className="flex flex-1 flex-col p-6">
                     <p className="text-sm font-medium text-neonPinkText">
@@ -430,7 +500,7 @@ export function HomePage() {
                   {secondaryArticles.map((article) => (
                     <article
                       key={article._id}
-                      className="group flex flex-1 flex-col justify-between gap-4 py-6 sm:flex-row sm:items-center"
+                      className="mcw-glass-surface group flex flex-1 flex-col justify-between gap-4 rounded-2xl px-5 py-6 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-neonPinkText">
@@ -446,14 +516,19 @@ export function HomePage() {
                       </div>
                       <Link
                         to={`/blog/${article.slug}`}
-                        className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-lightGrey sm:w-36"
+                        aria-label={article.title}
+                        className="mcw-glass-placeholder aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl sm:w-36"
                       >
-                        <img
-                          src={article.featuredImage || '/images/placeholders/editorial-studio.svg'}
-                          alt={article.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                        />
+                        {article.featuredImage ? (
+                          <img
+                            src={article.featuredImage}
+                            alt={article.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <BookOpen className="h-8 w-8 opacity-75" aria-hidden="true" strokeWidth={1.5} />
+                        )}
                       </Link>
                     </article>
                   ))}
@@ -517,7 +592,7 @@ export function HomePage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-charcoal/10 bg-lightGrey/60 px-6 py-8 text-center">
+              <div className="rounded-2xl border border-charcoal/10 bg-surfaceWhite/65 px-6 py-8 text-center backdrop-blur-sm">
                 <p className="text-base text-mutedInk">
                   No published reviews yet. Verified buyers can submit the first review on any
                   purchased scale model.
@@ -528,13 +603,13 @@ export function HomePage() {
         )}
 
         {/* Collector Dispatch Newsletter */}
-        <section className="mt-16 rounded-2xl bg-obsidian p-8 text-surfaceWhite sm:p-12">
+        <section className="mcw-glass-newsletter mt-16 rounded-2xl p-8 text-charcoal sm:p-12 dark:text-white">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
                 Get scale release alerts and spec guides
               </h2>
-              <p className="mt-2.5 max-w-[52ch] text-base text-surfaceWhite/75">
+              <p className="mt-2.5 max-w-[52ch] text-base text-mutedInk">
                 Receive restock updates on limited 1:18 and 1:64 editions alongside newly verified
                 real car breakdowns.
               </p>
@@ -550,7 +625,7 @@ export function HomePage() {
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="you@example.com"
                 aria-label="Email address for newsletter"
-                className="h-12 flex-1 rounded-xl border border-surfaceWhite/20 bg-surfaceWhite px-4 text-sm text-charcoal"
+                className="h-12 flex-1 rounded-xl border border-charcoal/15 bg-surfaceWhite/75 px-4 text-sm text-charcoal placeholder:text-mutedInk dark:border-white/15 dark:bg-obsidian/45"
               />
               <Button
                 type="submit"

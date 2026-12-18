@@ -1,27 +1,27 @@
-import bcrypt from 'bcryptjs';
+import './dnsFix.js';
+// ...rest of your imports
 import { createApp } from './app.js';
-import { connectDB, disconnectDB } from './config/db.js';
+import { connectDB, disconnectDB, getDbHealth } from './config/db.js';
 import { env } from './config/env.js';
-import { User } from './models/User.js';
+import { ensureAdminAccount } from './services/adminBootstrap.js';
 import { seedDatabase } from './seeds/seedDatabase.js';
 
 async function bootstrap(): Promise<void> {
   await connectDB();
-  if (env.USE_IN_MEMORY_DB && env.NODE_ENV === 'development') {
+  if (getDbHealth().mode === 'in-memory' && env.NODE_ENV === 'development') {
     await seedDatabase();
-    const existingAdmin = await User.findOne({ email: env.ADMIN_EMAIL.toLowerCase() });
-    if (!existingAdmin) {
-      const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 12);
-      await User.create({
-        name: env.ADMIN_NAME,
-        email: env.ADMIN_EMAIL.toLowerCase(),
-        passwordHash,
-        phone: '+94 11 000 0000',
-        role: 'admin',
-        isActive: true,
-      });
-    }
     console.info('[Seed] In-memory development database seeded.');
+  }
+
+  const adminResult = await ensureAdminAccount({
+    name: env.ADMIN_NAME,
+    email: env.ADMIN_EMAIL,
+    password: env.ADMIN_PASSWORD,
+  });
+  if (adminResult.status === 'missing-password') {
+    console.warn('[Seed] Admin account was not initialized because ADMIN_PASSWORD is unset.');
+  } else if (adminResult.status === 'existing-account') {
+    console.warn('[Seed] Configured admin email belongs to a non-admin account; left unchanged.');
   }
 
   const app = createApp();

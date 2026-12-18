@@ -9,6 +9,8 @@ export const apiClient = axios.create({
   },
 });
 
+export const AUTH_SESSION_EXPIRED_EVENT = 'mcw:auth-session-expired';
+
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
@@ -53,8 +55,14 @@ apiClient.interceptors.response.use(
         }
         await refreshPromise;
         return apiClient(original);
-      } catch {
-        // fall through to reject original error
+      } catch (refreshError) {
+        if (
+          typeof window !== 'undefined' &&
+          axios.isAxiosError(refreshError) &&
+          refreshError.response?.status === 401
+        ) {
+          window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
+        }
       } finally {
         refreshPromise = null;
       }

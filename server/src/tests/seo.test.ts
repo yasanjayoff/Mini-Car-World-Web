@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { seedDatabase } from '../seeds/seedDatabase.js';
+import { createTestProduct } from './helpers.js';
 
 describe('Phase 8 SEO: Sitemap, Robots & Server Meta Injection', () => {
   let mongod: MongoMemoryServer;
@@ -18,6 +19,7 @@ describe('Phase 8 SEO: Sitemap, Robots & Server Meta Injection', () => {
     process.env.MONGODB_URI = mongod.getUri();
     await connectDB();
     await seedDatabase();
+    await createTestProduct({ slug: 'seo-test-product', name: 'SEO Test Product' });
 
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcw-seo-test-'));
     distIndexPath = path.join(tempDir, 'index.html');

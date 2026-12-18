@@ -26,15 +26,16 @@ import { createOrderApi, fetchServerCartApi } from '@/services/commerceApi';
 import type { PaymentMethod } from '@/services/commerceApi';
 import { fetchPublicSettings } from '@/services/publicApi';
 import { formatLkr } from '@/utils/format';
+import { fullNameSchema, internationalPhoneSchema } from '@/utils/validationSchemas';
 
 const checkoutSchema = z.object({
-  fullName: z.string().trim().min(2, 'Full name is required'),
+  fullName: fullNameSchema,
   email: z.string().trim().email('Valid email is required'),
-  phone: z.string().trim().min(7, 'Phone number is required'),
-  line1: z.string().trim().min(4, 'Delivery address is required'),
-  city: z.string().trim().min(2, 'City is required'),
-  postalCode: z.string().trim().min(3, 'Postal code is required'),
-  orderNotes: z.string().max(500).optional(),
+  phone: internationalPhoneSchema,
+  line1: z.string().trim().min(4, 'Delivery address must be at least 4 characters').max(200),
+  city: z.string().trim().min(2, 'City must be at least 2 characters').max(80),
+  postalCode: z.string().trim().min(3, 'Enter a valid postal code').max(20),
+  orderNotes: z.string().max(500, 'Order notes must be at most 500 characters').optional(),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -63,9 +64,11 @@ export function CheckoutPage() {
     register,
     handleSubmit,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitted, isValid, touchedFields },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
     defaultValues: {
       fullName: user?.name ?? '',
       email: user?.email ?? '',
@@ -197,6 +200,7 @@ export function CheckoutPage() {
                     required
                     {...register('fullName')}
                     error={errors.fullName?.message}
+                    success={Boolean(touchedFields.fullName && !errors.fullName)}
                   />
                   <Input
                     label="Email Address"
@@ -204,20 +208,30 @@ export function CheckoutPage() {
                     required
                     {...register('email')}
                     error={errors.email?.message}
+                    success={Boolean(touchedFields.email && !errors.email)}
                   />
                   <Input
                     label="Phone Number"
                     required
                     {...register('phone')}
                     error={errors.phone?.message}
+                    hint="Use an international format, for example +94 77 123 4567."
+                    success={Boolean(touchedFields.phone && !errors.phone)}
                   />
-                  <Input label="City" required {...register('city')} error={errors.city?.message} />
+                  <Input
+                    label="City"
+                    required
+                    {...register('city')}
+                    error={errors.city?.message}
+                    success={Boolean(touchedFields.city && !errors.city)}
+                  />
                   <div className="sm:col-span-2">
                     <Input
                       label="Street Address"
                       required
                       {...register('line1')}
                       error={errors.line1?.message}
+                      success={Boolean(touchedFields.line1 && !errors.line1)}
                     />
                   </div>
                   <Input
@@ -225,6 +239,7 @@ export function CheckoutPage() {
                     required
                     {...register('postalCode')}
                     error={errors.postalCode?.message}
+                    success={Boolean(touchedFields.postalCode && !errors.postalCode)}
                   />
                 </div>
                 <Textarea label="Order Notes (Optional)" {...register('orderNotes')} />
@@ -347,6 +362,9 @@ export function CheckoutPage() {
                   size="lg"
                   className="w-full"
                   isLoading={orderMutation.isPending}
+                  disabled={
+                    orderMutation.isPending || (isSubmitted && !isValid) || lines.length === 0
+                  }
                 >
                   Place Order
                 </Button>

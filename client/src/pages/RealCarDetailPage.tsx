@@ -219,7 +219,7 @@ export function RealCarDetailPage() {
                     className={cn(
                       'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-150',
                       g.slug === car.slug
-                        ? 'border-charcoal bg-obsidian text-surfaceWhite'
+                        ? 'border-charcoal bg-charcoal text-surfaceWhite'
                         : 'border-charcoal/15 text-charcoal hover:bg-lightGrey',
                     )}
                   >
@@ -240,7 +240,7 @@ export function RealCarDetailPage() {
             <div className="pt-2">
               <Link
                 to={`/compare?cars=${encodeURIComponent(car.slug)}`}
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-neonPinkStrong px-6 text-base font-semibold text-surfaceWhite transition-colors duration-150 hover:bg-[#a51e62]"
+                className="inline-flex h-12 items-center gap-2 rounded-xl bg-neonPinkStrong px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-[#a51e62]"
               >
                 <GitCompare className="h-4 w-4" />
                 Compare Cars
@@ -334,7 +334,9 @@ export function RealCarDetailPage() {
         {(car.pros.length > 0 || car.cons.length > 0) && (
           <div className="mt-12 grid gap-8 border-y border-charcoal/10 py-8 md:grid-cols-2">
             <div>
-              <h2 className="font-display text-lg font-bold text-emerald-800">Strengths</h2>
+              <h2 className="font-display text-lg font-bold text-emerald-800 dark:text-emerald-400">
+                Strengths
+              </h2>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-base text-charcoal/85">
                 {car.pros.map((p) => (
                   <li key={p}>{p}</li>
@@ -342,7 +344,9 @@ export function RealCarDetailPage() {
               </ul>
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-red-800">Trade-offs</h2>
+              <h2 className="font-display text-lg font-bold text-red-800 dark:text-red-400">
+                Trade-offs
+              </h2>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-base text-charcoal/85">
                 {car.cons.map((c) => (
                   <li key={c}>{c}</li>
@@ -353,7 +357,7 @@ export function RealCarDetailPage() {
         )}
 
         {/* Sources & Accuracy Banner */}
-        <div className="mt-12 rounded-2xl border border-charcoal/10 bg-lightGrey/70 p-6">
+        <div className="mt-12 rounded-2xl border border-charcoal/10 bg-surfaceWhite/75 p-6 backdrop-blur-sm">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-neonPinkText" />
             <div>

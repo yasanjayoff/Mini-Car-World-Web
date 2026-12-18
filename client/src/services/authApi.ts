@@ -48,6 +48,7 @@ export async function loginApi(payload: {
 export async function registerApi(payload: {
   name: string;
   email: string;
+  country: string;
   phone: string;
   password: string;
   confirmPassword: string;

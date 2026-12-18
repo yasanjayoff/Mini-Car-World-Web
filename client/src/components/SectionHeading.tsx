@@ -30,7 +30,7 @@ export function SectionHeading({
         <h2
           className={cn(
             'font-display text-2xl font-bold tracking-tight sm:text-3xl',
-            tone === 'dark' ? 'text-surfaceWhite' : 'text-charcoal',
+            tone === 'dark' ? 'text-white' : 'text-charcoal',
           )}
         >
           {title}
@@ -39,7 +39,7 @@ export function SectionHeading({
           <p
             className={cn(
               'mt-2 max-w-[60ch] text-base leading-relaxed',
-              tone === 'dark' ? 'text-surfaceWhite/75' : 'text-mutedInk',
+              tone === 'dark' ? 'text-white/75' : 'text-mutedInk',
             )}
           >
             {subtitle}

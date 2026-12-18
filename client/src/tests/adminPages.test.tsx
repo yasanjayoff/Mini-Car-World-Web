@@ -3,7 +3,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { adminCreateArticleApi, adminUploadImagesApi } from '@/services/adminApi';
 import { ToastProvider } from '@/contexts/ToastContext';
+import { AdminArticlesPage } from '@/pages/admin/AdminEditorialSettingsPage';
 import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
 import { AdminProductsPage } from '@/pages/admin/AdminProductsPage';
 
@@ -77,7 +79,24 @@ vi.mock('@/services/adminApi', async (importOriginal) => {
     }),
     adminFetchCategoriesApi: vi.fn().mockResolvedValue([]),
     adminFetchBrandsApi: vi.fn().mockResolvedValue([]),
+    adminCreateBrandApi: vi.fn().mockResolvedValue({
+      _id: 'brand-new',
+      name: 'Mini GT',
+      slug: 'mini-gt',
+      country: '',
+    }),
     adminFetchManufacturersApi: vi.fn().mockResolvedValue([]),
+    adminFetchArticlesApi: vi.fn().mockResolvedValue({
+      items: [],
+      meta: { total: 0, page: 1, limit: 15, totalPages: 0 },
+    }),
+    adminFetchArticleCategoriesApi: vi
+      .fn()
+      .mockResolvedValue([{ _id: 'category-guide', name: 'Guides', slug: 'guides' }]),
+    adminCreateArticleApi: vi.fn().mockResolvedValue({ _id: 'article-new' }),
+    adminUploadImagesApi: vi
+      .fn()
+      .mockResolvedValue([{ url: '/uploads/mini-gt.png', publicId: 'mini-gt' }]),
     adminDeleteProductApi: vi.fn().mockResolvedValue({ deleted: true }),
   };
 });
@@ -124,6 +143,91 @@ describe('Admin Pages', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+  });
+
+  it('creates a typed die-cast brand and selects it for the product', async () => {
+    renderWithProviders(<AdminProductsPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Product' }));
+    fireEvent.change(screen.getByLabelText('Or add a new die-cast brand'), {
+      target: { value: 'Mini GT' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Brand' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('combobox', { name: /Die-Cast Brand/ })).toHaveValue('brand-new');
+    });
+    expect(screen.getByRole('option', { name: 'Mini GT' })).toBeInTheDocument();
+  });
+
+  it('uploads a product image directly from a file without requiring an image URL', async () => {
+    renderWithProviders(<AdminProductsPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Product' }));
+    expect(screen.queryByLabelText('Primary Image URL')).not.toBeInTheDocument();
+
+    const image = new File(['image contents'], 'mini-gt.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('Choose product image'), {
+      target: { files: [image] },
+    });
+
+    expect(
+      await screen.findByRole('img', { name: 'Product image preview for new product' }),
+    ).toHaveAttribute('src', '/uploads/mini-gt.png');
+  });
+
+  it('rejects product images larger than 4 MB before uploading', async () => {
+    renderWithProviders(<AdminProductsPage />);
+    const uploadMock = vi.mocked(adminUploadImagesApi);
+    uploadMock.mockClear();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Product' }));
+    const oversizedImage = new File([new Uint8Array(4 * 1024 * 1024 + 1)], 'oversized.png', {
+      type: 'image/png',
+    });
+    fireEvent.change(screen.getByLabelText('Choose product image'), {
+      target: { files: [oversizedImage] },
+    });
+
+    expect(uploadMock).not.toHaveBeenCalled();
+  });
+
+  it('uploads and saves a featured image with a new article', async () => {
+    const uploadMock = vi.mocked(adminUploadImagesApi);
+    const createArticleMock = vi.mocked(adminCreateArticleApi);
+    uploadMock.mockResolvedValueOnce([
+      { url: 'https://images.example.com/editorial.png', publicId: 'editorial' },
+    ]);
+
+    renderWithProviders(<AdminArticlesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'New Article' }));
+
+    const image = new File(['image contents'], 'editorial.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('Choose article image'), {
+      target: { files: [image] },
+    });
+
+    expect(
+      await screen.findByRole('img', { name: 'Featured image preview for article' }),
+    ).toHaveAttribute('src', 'https://images.example.com/editorial.png');
+
+    fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Collector guide' } });
+    fireEvent.change(screen.getByLabelText('Category'), {
+      target: { value: 'category-guide' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Excerpt/), {
+      target: { value: 'A practical guide for miniature car collectors.' },
+    });
+    fireEvent.change(screen.getByLabelText(/^HTML Content/), {
+      target: { value: '<p>Guide content for collectors.</p>' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Article' }));
+
+    await waitFor(() => {
+      expect(createArticleMock).toHaveBeenCalledWith(
+        expect.objectContaining({ featuredImage: 'https://images.example.com/editorial.png' }),
+      );
     });
   });
 });

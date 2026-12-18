@@ -20,9 +20,11 @@ export function ForgotPasswordPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitted, isValid, touchedFields },
   } = useForm<z.infer<typeof forgotSchema>>({
     resolver: zodResolver(forgotSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
   });
 
   const mutation = useMutation({
@@ -68,6 +70,7 @@ export function ForgotPasswordPage() {
                   required
                   {...register('email')}
                   error={errors.email?.message}
+                  success={Boolean(touchedFields.email && !errors.email)}
                 />
                 <Button
                   type="submit"
@@ -75,6 +78,7 @@ export function ForgotPasswordPage() {
                   size="lg"
                   className="w-full"
                   isLoading={mutation.isPending}
+                  disabled={mutation.isPending || (isSubmitted && !isValid)}
                 >
                   Send Reset Link
                 </Button>

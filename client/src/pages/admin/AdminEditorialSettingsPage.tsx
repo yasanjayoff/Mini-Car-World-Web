@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import type { AxiosError } from 'axios';
+import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
   Badge,
@@ -31,13 +32,18 @@ import {
   adminFetchSettingsApi,
   adminFetchSubscribersApi,
   adminModerateReviewApi,
+  adminUploadImagesApi,
   adminUpdateAdApi,
   adminUpdateArticleApi,
   adminUpdateMessageStatusApi,
   adminUpdateSettingsApi,
 } from '@/services/adminApi';
 import type { AdminSiteSettingsDTO } from '@/services/adminApi';
+import type { ApiEnvelope } from '@/services/api';
 import type { ArticleDTO } from '@/types/domain';
+
+const MAX_IMAGE_FILE_SIZE_BYTES = 4 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 export function AdminArticlesPage() {
   const qc = useQueryClient();
@@ -53,6 +59,8 @@ export function AdminArticlesPage() {
   const [contentHtml, setContentHtml] = useState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState<'draft' | 'published'>('draft');
+  const [featuredImage, setFeaturedImage] = useState('');
+  const [imageFileName, setImageFileName] = useState('');
   const [seoTitle, setSeoTitle] = useState('');
   const [seoDescription, setSeoDescription] = useState('');
 
@@ -69,6 +77,8 @@ export function AdminArticlesPage() {
     setContentHtml('<p></p>');
     setCategory(catsQuery.data?.[0]?._id ?? '');
     setStatus('draft');
+    setFeaturedImage('');
+    setImageFileName('');
     setSeoTitle('');
     setSeoDescription('');
     setModalOpen(true);
@@ -81,6 +91,8 @@ export function AdminArticlesPage() {
     setContentHtml(a.contentHtml);
     setCategory(a.category?._id ?? '');
     setStatus(a.status);
+    setFeaturedImage(a.featuredImage);
+    setImageFileName('');
     setSeoTitle(a.seoTitle);
     setSeoDescription(a.seoDescription);
     setModalOpen(true);
@@ -94,6 +106,31 @@ export function AdminArticlesPage() {
       void qc.invalidateQueries({ queryKey: ['admin-articles'] });
       showToast({ variant: 'success', title: editing ? 'Article Updated' : 'Article Created' });
     },
+    onError: (err: AxiosError<ApiEnvelope<null>>) => {
+      showToast({
+        variant: 'error',
+        title: 'Article Could Not Be Saved',
+        description: err.response?.data?.message || 'Check the article details and try again.',
+      });
+    },
+  });
+
+  const uploadMutation = useMutation({
+    mutationFn: adminUploadImagesApi,
+    onSuccess: (images, files) => {
+      if (images[0]) {
+        setFeaturedImage(images[0].url);
+        setImageFileName(Array.from(files)[0]?.name ?? '');
+        showToast({ variant: 'success', title: 'Article image uploaded' });
+      }
+    },
+    onError: (err: AxiosError<ApiEnvelope<null>>) => {
+      showToast({
+        variant: 'error',
+        title: 'Image Upload Failed',
+        description: err.response?.data?.message || 'Check Cloudinary server config.',
+      });
+    },
   });
 
   const deleteMut = useMutation({
@@ -104,6 +141,32 @@ export function AdminArticlesPage() {
       showToast({ variant: 'info', title: 'Article Deleted' });
     },
   });
+
+  const handleImageSelection = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+
+    if (file.size > MAX_IMAGE_FILE_SIZE_BYTES) {
+      showToast({
+        variant: 'error',
+        title: 'Image is too large',
+        description: 'Choose an image that is 4 MB or smaller.',
+      });
+      return;
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      showToast({
+        variant: 'error',
+        title: 'Unsupported image format',
+        description: 'Choose a JPEG, PNG, or WebP image.',
+      });
+      return;
+    }
+
+    uploadMutation.mutate([file]);
+  };
 
   return (
     <>
@@ -148,7 +211,7 @@ export function AdminArticlesPage() {
                     type="button"
                     onClick={() => setDeleteId(a._id)}
                     aria-label={`Delete ${a.title}`}
-                    className="rounded-lg p-1.5 text-red-700 hover:bg-red-50"
+                    className="rounded-lg p-1.5 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -178,12 +241,19 @@ export function AdminArticlesPage() {
               status,
               seoTitle,
               seoDescription,
-              featuredImage: '/images/placeholders/editorial-studio.svg',
+              featuredImage,
             });
           }}
           className="space-y-4"
         >
-          <Input label="Title" required value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Input
+            label="Title"
+            required
+            minLength={3}
+            maxLength={180}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
           <div className="grid gap-3 sm:grid-cols-2">
             <Select
               label="Category"
@@ -204,6 +274,8 @@ export function AdminArticlesPage() {
           <Textarea
             label="Excerpt"
             required
+            minLength={10}
+            maxLength={400}
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
           />
@@ -211,9 +283,42 @@ export function AdminArticlesPage() {
             label="HTML Content (Sanitized server-side)"
             rows={8}
             required
+            minLength={10}
             value={contentHtml}
             onChange={(e) => setContentHtml(e.target.value)}
           />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium text-charcoal">Featured Image</p>
+                <p className="mt-1 text-xs text-mutedInk">JPEG, PNG, or WebP · 4 MB maximum</p>
+              </div>
+              <label className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-charcoal/20 px-4 text-xs font-semibold hover:bg-lightGrey">
+                <Upload className="h-4 w-4" />
+                {uploadMutation.isPending ? 'Uploading...' : 'Choose Image'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  aria-label="Choose article image"
+                  disabled={uploadMutation.isPending}
+                  onChange={handleImageSelection}
+                />
+              </label>
+            </div>
+            <div className="flex flex-col justify-center gap-2">
+              {imageFileName && (
+                <p className="truncate text-sm text-mutedInk">Uploaded: {imageFileName}</p>
+              )}
+              {featuredImage && (
+                <img
+                  src={featuredImage}
+                  alt={`Featured image preview for ${title || 'article'}`}
+                  className="h-28 w-28 rounded-lg border border-charcoal/10 object-cover"
+                />
+              )}
+            </div>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
               label="SEO Title"
@@ -230,7 +335,12 @@ export function AdminArticlesPage() {
             <Button variant="outline" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" isLoading={saveMut.isPending}>
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={saveMut.isPending}
+              disabled={uploadMutation.isPending}
+            >
               Save Article
             </Button>
           </div>
@@ -309,27 +419,36 @@ export function AdminContentSettingsPage() {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Input
                         label="Store Name"
+                        required
+                        minLength={2}
                         value={form.storeName}
                         onChange={(e) => setForm({ ...form, storeName: e.target.value })}
                       />
                       <Input
                         label="Contact Email"
+                        type="email"
+                        required
                         value={form.contactEmail}
                         onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
                       />
                       <Input
                         label="Contact Phone"
+                        required
+                        minLength={5}
                         value={form.contactPhone}
                         onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
                       />
                       <Input
                         label="Store Address"
+                        required
+                        minLength={3}
                         value={form.storeAddress}
                         onChange={(e) => setForm({ ...form, storeAddress: e.target.value })}
                       />
                       <Input
                         label="Flat Delivery Fee (LKR)"
                         type="number"
+                        min={0}
                         value={String(form.deliveryFeeRules.flatFeeLkr)}
                         onChange={(e) =>
                           setForm({
@@ -344,6 +463,7 @@ export function AdminContentSettingsPage() {
                       <Input
                         label="Free Delivery Threshold (LKR)"
                         type="number"
+                        min={0}
                         value={String(form.deliveryFeeRules.freeDeliveryThresholdLkr)}
                         onChange={(e) =>
                           setForm({
@@ -414,6 +534,8 @@ export function AdminContentSettingsPage() {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Input
                         label="Hero Heading"
+                        required
+                        minLength={2}
                         value={form.homepageContent.heroTitle}
                         onChange={(e) =>
                           setForm({
@@ -556,6 +678,8 @@ export function AdminFaqsPage() {
               <Input
                 label="Question"
                 required
+                minLength={5}
+                maxLength={500}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
               />
@@ -568,6 +692,8 @@ export function AdminFaqsPage() {
             <Textarea
               label="Answer"
               required
+              minLength={5}
+              maxLength={5000}
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
             />
@@ -587,7 +713,7 @@ export function AdminFaqsPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteId(f._id)}
-                  className="text-red-700"
+                  className="text-red-700 dark:text-red-400"
                   aria-label={`Delete FAQ ${f.question}`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -669,7 +795,7 @@ export function AdminAdsPage() {
                       });
                     }
                   }}
-                  className="h-9 w-36 rounded-lg border border-charcoal/20 px-2 text-xs"
+                  className="h-9 w-36 rounded-lg border border-charcoal/20 bg-surfaceWhite px-2 text-xs text-charcoal"
                 />
               ),
             },

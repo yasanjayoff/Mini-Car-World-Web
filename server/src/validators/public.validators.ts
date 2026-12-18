@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fullName } from './auth.validators.js';
 
 export const productListQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -39,7 +40,7 @@ export const newsletterSubscribeSchema = z.object({
 });
 
 export const contactMessageSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
+  name: fullName,
   email: z.string().trim().email('Please provide a valid email address'),
   subject: z.string().trim().min(3, 'Subject must be at least 3 characters').max(180),
   message: z.string().trim().min(10, 'Message must be at least 10 characters').max(4000),

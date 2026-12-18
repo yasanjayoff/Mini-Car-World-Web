@@ -91,7 +91,7 @@ export function RealCarsPage() {
           </div>
           <Link
             to="/compare"
-            className="inline-flex h-11 shrink-0 items-center rounded-xl bg-obsidian px-5 text-sm font-semibold text-surfaceWhite transition-colors duration-150 hover:bg-obsidianElevated"
+            className="inline-flex h-11 shrink-0 items-center rounded-xl bg-charcoal px-5 text-sm font-semibold text-surfaceWhite transition-opacity duration-150 hover:opacity-90"
           >
             Compare cars side by side
           </Link>
@@ -107,7 +107,7 @@ export function RealCarsPage() {
             className={cn(
               'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
               !selectedMfg
-                ? 'bg-obsidian font-semibold text-surfaceWhite'
+                ? 'bg-charcoal font-semibold text-surfaceWhite'
                 : 'text-mutedInk hover:bg-lightGrey hover:text-charcoal',
             )}
           >
@@ -120,7 +120,7 @@ export function RealCarsPage() {
               className={cn(
                 'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
                 selectedMfg === m.slug
-                  ? 'bg-obsidian font-semibold text-surfaceWhite'
+                  ? 'bg-charcoal font-semibold text-surfaceWhite'
                   : 'text-mutedInk hover:bg-lightGrey hover:text-charcoal',
               )}
             >

@@ -211,7 +211,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label="Zoom product image"
-                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-obsidian/80 px-3 py-2 text-sm font-medium text-surfaceWhite backdrop-blur-sm transition-colors hover:bg-obsidian"
+                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-obsidian/80 px-3 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-obsidian"
               >
                 <ZoomIn className="h-4 w-4" /> Zoom
               </button>
@@ -264,7 +264,9 @@ export function ProductDetailPage() {
               <span
                 className={cn(
                   'ml-auto text-sm font-semibold',
-                  inStock ? 'text-emerald-700' : 'text-red-700',
+                  inStock
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-red-700 dark:text-red-400',
                 )}
               >
                 {inStock ? `${product.stock} in stock` : 'Out of stock'}
@@ -375,7 +377,7 @@ export function ProductDetailPage() {
             subtitle="Only customers who have purchased this model can submit reviews."
           />
           {reviews.length === 0 ? (
-            <div className="rounded-2xl border border-charcoal/10 bg-lightGrey/60 p-6">
+            <div className="rounded-2xl border border-charcoal/10 bg-surfaceWhite/75 p-6 backdrop-blur-sm">
               <p className="text-base text-mutedInk">
                 No verified reviews yet for this miniature car.
               </p>
@@ -434,6 +436,8 @@ export function ProductDetailPage() {
                   <Input
                     label="Review Headline"
                     required
+                    minLength={3}
+                    maxLength={120}
                     value={reviewTitle}
                     onChange={(e) => setReviewTitle(e.target.value)}
                     placeholder="e.g. Crisp paint and detailing"
@@ -442,6 +446,8 @@ export function ProductDetailPage() {
                 <Textarea
                   label="Your Review"
                   required
+                  minLength={10}
+                  maxLength={1500}
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="Share your thoughts on build quality, scale accuracy, and packaging..."

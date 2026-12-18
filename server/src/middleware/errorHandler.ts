@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import multer from 'multer';
 import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 import { env } from '../config/env.js';
@@ -17,6 +18,13 @@ export function errorHandler(
 ): Response {
   if (err instanceof ApiError) {
     return sendError(res, err.statusCode, err.message, err.errors);
+  }
+
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return sendError(res, 413, 'Image files must be 4 MB or smaller');
+    }
+    return sendError(res, 400, 'Invalid image upload');
   }
 
   if (err instanceof ZodError) {

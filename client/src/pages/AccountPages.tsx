@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
 import { Trash2 } from 'lucide-react';
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
@@ -31,19 +32,24 @@ import {
 import { fetchMyOrderByIdApi, fetchMyOrdersApi, fetchWishlistApi } from '@/services/commerceApi';
 import { mapProductToCard } from '@/services/publicApi';
 import { formatLkr } from '@/utils/format';
+import {
+  fullNameSchema,
+  internationalPhoneSchema,
+  strongPasswordSchema,
+} from '@/utils/validationSchemas';
 
 const profileSchema = z.object({
-  name: z.string().trim().min(2, 'Name is required'),
-  phone: z.string().trim().min(7, 'Phone is required'),
+  name: fullNameSchema,
+  phone: internationalPhoneSchema,
 });
 
 const addressFormSchema = z.object({
-  label: z.string().trim().min(1).default('Home'),
-  fullName: z.string().trim().min(2, 'Recipient name required'),
-  phone: z.string().trim().min(7, 'Phone required'),
-  line1: z.string().trim().min(4, 'Address line required'),
-  city: z.string().trim().min(2, 'City required'),
-  postalCode: z.string().trim().min(3, 'Postal code required'),
+  label: z.string().trim().min(1, 'Enter an address label').max(40).default('Home'),
+  fullName: fullNameSchema,
+  phone: internationalPhoneSchema,
+  line1: z.string().trim().min(4, 'Address line must be at least 4 characters').max(200),
+  city: z.string().trim().min(2, 'City must be at least 2 characters').max(80),
+  postalCode: z.string().trim().min(3, 'Enter a valid postal code').max(20),
 });
 
 export function AccountProfilePage() {
@@ -55,11 +61,15 @@ export function AccountProfilePage() {
 
   const profileForm = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
     values: { name: user?.name ?? '', phone: user?.phone ?? '' },
   });
 
   const addressForm = useForm<z.infer<typeof addressFormSchema>>({
     resolver: zodResolver(addressFormSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
     defaultValues: { label: 'Home', fullName: user?.name ?? '', phone: user?.phone ?? '' },
   });
 
@@ -99,6 +109,7 @@ export function AccountProfilePage() {
         <Card>
           <SectionHeading eyebrow="Account" title="My Profile" />
           <form
+            noValidate
             onSubmit={profileForm.handleSubmit((vals) => profileMutation.mutate(vals))}
             className="grid gap-4 sm:grid-cols-2"
           >
@@ -107,18 +118,33 @@ export function AccountProfilePage() {
               required
               {...profileForm.register('name')}
               error={profileForm.formState.errors.name?.message}
+              success={Boolean(
+                profileForm.formState.touchedFields.name && !profileForm.formState.errors.name,
+              )}
             />
             <Input
               label="Phone Number"
               required
               {...profileForm.register('phone')}
               error={profileForm.formState.errors.phone?.message}
+              success={Boolean(
+                profileForm.formState.touchedFields.phone && !profileForm.formState.errors.phone,
+              )}
+              hint="Use an international format, for example +94 77 123 4567."
             />
             <div className="sm:col-span-2">
               <Input label="Email Address" value={user?.email ?? ''} disabled />
             </div>
             <div>
-              <Button type="submit" variant="primary" isLoading={profileMutation.isPending}>
+              <Button
+                type="submit"
+                variant="primary"
+                isLoading={profileMutation.isPending}
+                disabled={
+                  profileMutation.isPending ||
+                  (profileForm.formState.isSubmitted && !profileForm.formState.isValid)
+                }
+              >
                 Save Changes
               </Button>
             </div>
@@ -137,7 +163,7 @@ export function AccountProfilePage() {
                       type="button"
                       onClick={() => deleteAddrMutation.mutate(addr._id)}
                       aria-label={`Delete ${addr.label} address`}
-                      className="text-red-600 hover:text-red-800"
+                      className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -153,6 +179,7 @@ export function AccountProfilePage() {
           )}
 
           <form
+            noValidate
             onSubmit={addressForm.handleSubmit((vals) => addAddressMutation.mutate(vals))}
             className="grid gap-3 border-t border-charcoal/10 pt-4 sm:grid-cols-2"
           >
@@ -160,34 +187,49 @@ export function AccountProfilePage() {
               label="Address Label"
               {...addressForm.register('label')}
               error={addressForm.formState.errors.label?.message}
+              required
             />
             <Input
               label="Recipient Name"
               {...addressForm.register('fullName')}
               error={addressForm.formState.errors.fullName?.message}
+              required
             />
             <Input
               label="Phone"
               {...addressForm.register('phone')}
               error={addressForm.formState.errors.phone?.message}
+              hint="Use an international format, for example +94 77 123 4567."
+              required
             />
             <Input
               label="City"
               {...addressForm.register('city')}
               error={addressForm.formState.errors.city?.message}
+              required
             />
             <Input
               label="Street Address"
               {...addressForm.register('line1')}
               error={addressForm.formState.errors.line1?.message}
+              required
             />
             <Input
               label="Postal Code"
               {...addressForm.register('postalCode')}
               error={addressForm.formState.errors.postalCode?.message}
+              required
             />
             <div className="sm:col-span-2">
-              <Button type="submit" variant="outline" isLoading={addAddressMutation.isPending}>
+              <Button
+                type="submit"
+                variant="outline"
+                isLoading={addAddressMutation.isPending}
+                disabled={
+                  addAddressMutation.isPending ||
+                  (addressForm.formState.isSubmitted && !addressForm.formState.isValid)
+                }
+              >
                 Add Saved Address
               </Button>
             </div>
@@ -412,13 +454,7 @@ export function AccountWishlistPage() {
 const passwordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Current password required'),
-    newPassword: z
-      .string()
-      .min(8, 'Minimum 8 characters')
-      .regex(/[A-Z]/, 'Include uppercase')
-      .regex(/[a-z]/, 'Include lowercase')
-      .regex(/[0-9]/, 'Include number')
-      .regex(/[^A-Za-z0-9]/, 'Include symbol'),
+    newPassword: strongPasswordSchema,
     confirmNewPassword: z.string(),
   })
   .refine((d) => d.newPassword === d.confirmNewPassword, {
@@ -432,10 +468,21 @@ export function AccountPasswordPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    watch,
+    trigger,
+    formState: { errors, isSubmitted, isValid, touchedFields },
   } = useForm<z.infer<typeof passwordSchema>>({
     resolver: zodResolver(passwordSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
   });
+  const currentNewPassword = watch('newPassword');
+
+  useEffect(() => {
+    if (touchedFields.confirmNewPassword) {
+      void trigger('confirmNewPassword');
+    }
+  }, [currentNewPassword, touchedFields.confirmNewPassword, trigger]);
 
   const mutation = useMutation({
     mutationFn: changePasswordApi,
@@ -459,13 +506,18 @@ export function AccountPasswordPage() {
       </Helmet>
       <Card className="max-w-lg">
         <SectionHeading eyebrow="Security" title="Change Password" />
-        <form onSubmit={handleSubmit((vals) => mutation.mutate(vals))} className="space-y-4">
+        <form
+        noValidate
+        onSubmit={handleSubmit((vals) => mutation.mutate(vals))}
+        className="space-y-4"
+        >
           <Input
             label="Current Password"
             type="password"
             required
             {...register('currentPassword')}
             error={errors.currentPassword?.message}
+            success={Boolean(touchedFields.currentPassword && !errors.currentPassword)}
           />
           <Input
             label="New Password"
@@ -473,6 +525,8 @@ export function AccountPasswordPage() {
             required
             {...register('newPassword')}
             error={errors.newPassword?.message}
+            hint="At least 8 characters, including uppercase, lowercase, a number, and a special character."
+            success={Boolean(touchedFields.newPassword && !errors.newPassword)}
           />
           <Input
             label="Confirm New Password"
@@ -480,8 +534,14 @@ export function AccountPasswordPage() {
             required
             {...register('confirmNewPassword')}
             error={errors.confirmNewPassword?.message}
+            success={Boolean(touchedFields.confirmNewPassword && !errors.confirmNewPassword)}
           />
-          <Button type="submit" variant="primary" isLoading={mutation.isPending}>
+          <Button
+            type="submit"
+            variant="primary"
+            isLoading={mutation.isPending}
+            disabled={mutation.isPending || (isSubmitted && !isValid)}
+          >
             Update Password
           </Button>
         </form>

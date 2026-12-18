@@ -7,6 +7,7 @@ import { createApp } from '../app.js';
 import { env } from '../config/env.js';
 import { Order, Product } from '../models/index.js';
 import { seedDatabase } from '../seeds/seedDatabase.js';
+import { createTestProduct } from './helpers.js';
 
 function extractCookie(setCookieHeader: string[] | undefined, name: string): string {
   for (const cookie of setCookieHeader ?? []) {
@@ -28,6 +29,20 @@ describe('Phase 5 E-Commerce, Stock Integrity, PayHere & Order Ownership', () =>
     mongod = await MongoMemoryServer.create();
     await mongoose.connect(mongod.getUri());
     await seedDatabase();
+    await createTestProduct({
+      slug: 'toyota-gr86-zn8-164',
+      name: 'Toyota GR86 Test Miniature',
+      scale: '1:64',
+      price: 2950,
+      stock: 2,
+    });
+    await createTestProduct({
+      slug: 'honda-civic-type-r-fl5-164',
+      name: 'Honda Civic Test Miniature',
+      scale: '1:64',
+      price: 3450,
+      stock: 4,
+    });
     env.PAYHERE_MERCHANT_ID = '1211149';
     env.PAYHERE_MERCHANT_SECRET = 'TEST_PAYHERE_SECRET';
   });
@@ -53,7 +68,7 @@ describe('Phase 5 E-Commerce, Stock Integrity, PayHere & Order Ownership', () =>
     // Register Customer A
     const custARes = await request(app).post('/api/auth/register').send({
       name: 'Customer A',
-      email: 'cust-a@example.com',
+      email: 'cust-a@gmail.com',
       phone: '+94771111111',
       password: 'Password!2026',
       confirmPassword: 'Password!2026',
@@ -111,7 +126,7 @@ describe('Phase 5 E-Commerce, Stock Integrity, PayHere & Order Ownership', () =>
     // Register Customer B -> cannot access Customer A's order
     const custBRes = await request(app).post('/api/auth/register').send({
       name: 'Customer B',
-      email: 'cust-b@example.com',
+      email: 'cust-b@gmail.com',
       phone: '+94772222222',
       password: 'Password!2026',
       confirmPassword: 'Password!2026',
@@ -146,7 +161,7 @@ describe('Phase 5 E-Commerce, Stock Integrity, PayHere & Order Ownership', () =>
     expect(prod).toBeTruthy();
 
     const loginRes = await request(app).post('/api/auth/login').send({
-      email: 'cust-a@example.com',
+      email: 'cust-a@gmail.com',
       password: 'Password!2026',
     });
     const cookies = loginRes.headers['set-cookie'] as unknown as string[];

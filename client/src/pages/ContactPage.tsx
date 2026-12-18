@@ -8,12 +8,21 @@ import { Breadcrumbs, Button, Input, PageLayout, Textarea } from '@/components';
 import { AdSlotWrapper } from '@/components/AdSlotWrapper';
 import { useToast } from '@/hooks/useToast';
 import { fetchPublicSettings, submitContactMessage } from '@/services/publicApi';
+import { fullNameSchema } from '@/utils/validationSchemas';
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter your name'),
+  name: fullNameSchema,
   email: z.string().trim().email('Please enter a valid email'),
-  subject: z.string().trim().min(3, 'Subject must be at least 3 characters'),
-  message: z.string().trim().min(10, 'Message must be at least 10 characters'),
+  subject: z
+    .string()
+    .trim()
+    .min(3, 'Subject must be at least 3 characters')
+    .max(180, 'Subject must be at most 180 characters'),
+  message: z
+    .string()
+    .trim()
+    .min(10, 'Message must be at least 10 characters')
+    .max(4000, 'Message must be at most 4000 characters'),
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
@@ -26,9 +35,11 @@ export function ContactPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitted, isValid, touchedFields },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
   });
 
   const mutation = useMutation({
@@ -115,6 +126,7 @@ export function ContactPage() {
                 required
                 {...register('name')}
                 error={errors.name?.message}
+                success={Boolean(touchedFields.name && !errors.name)}
               />
               <Input
                 label="Email Address"
@@ -122,20 +134,28 @@ export function ContactPage() {
                 required
                 {...register('email')}
                 error={errors.email?.message}
+                success={Boolean(touchedFields.email && !errors.email)}
               />
               <Input
                 label="Subject"
                 required
                 {...register('subject')}
                 error={errors.subject?.message}
+                success={Boolean(touchedFields.subject && !errors.subject)}
               />
               <Textarea
                 label="Message"
                 required
                 {...register('message')}
                 error={errors.message?.message}
+                success={Boolean(touchedFields.message && !errors.message)}
               />
-              <Button type="submit" variant="primary" isLoading={mutation.isPending}>
+              <Button
+                type="submit"
+                variant="primary"
+                isLoading={mutation.isPending}
+                disabled={mutation.isPending || (isSubmitted && !isValid)}
+              >
                 Send Message
               </Button>
             </form>

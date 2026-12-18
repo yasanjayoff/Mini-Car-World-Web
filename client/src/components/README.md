@@ -16,6 +16,7 @@ Documented reusable components built for the automotive showroom design system (
 - **`EmptyState` / `ErrorState`** (`EmptyState.tsx`, `ErrorState.tsx`): Actionable empty and retryable error panels.
 - **`ToastViewport`** (`Toast.tsx` + `ToastContext.tsx`): Polite live region toast notifications.
 - **`Tabs`** (`Tabs.tsx`): Keyboard-friendly tabbed content switcher.
+- **`ThemeToggle`** (`ThemeToggle.tsx` + `ThemeContext.tsx` + `useTheme.ts`): Accessible Light/Dark/System switcher supporting a compact header icon (`variant="icon"`) and a 3-way segmented radio group (`variant="segmented"`), persisted to `mcw_theme_v1` with pre-paint FOUC prevention via `public/theme-init.js`.
 - **`DataTable`** (`DataTable.tsx`): Responsive table for specs, orders, and admin lists.
 - **`PageLayout` / `SectionHeading`** (`PageLayout.tsx`, `SectionHeading.tsx`): Consistent max-width layout containers and editorial headings.
 - **`AdSpace`** (`AdSpace.tsx`): Fixed `minHeightPx` AdSense-ready container clearly labelled `"Advertisement"`, never mimicking buttons or cards.

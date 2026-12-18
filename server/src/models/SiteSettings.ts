@@ -23,6 +23,7 @@ export interface ISiteSettings extends Document {
     freeDeliveryThresholdLkr: number;
   };
   adsensePublisherId: string;
+  demoProductCleanupApplied: boolean;
   homepageContent: {
     heroTitle: string;
     heroSubtitle: string;
@@ -56,6 +57,7 @@ const siteSettingsSchema = new Schema<ISiteSettings>(
       freeDeliveryThresholdLkr: { type: Number, default: 15000, min: 0 },
     },
     adsensePublisherId: { type: String, default: '' },
+    demoProductCleanupApplied: { type: Boolean, default: false, select: false },
     homepageContent: {
       heroTitle: { type: String, default: 'Welcome to Mini Car World' },
       heroSubtitle: {

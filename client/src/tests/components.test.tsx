@@ -2,7 +2,15 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { AdSpace, Button, CarCard, Input, ProductCard } from '@/components';
+import {
+  AdSpace,
+  Button,
+  CarCard,
+  CountryPhoneField,
+  Input,
+  Modal,
+  ProductCard,
+} from '@/components';
 
 describe('Phase 1 Design System Components', () => {
   it('renders Button with loading and click handling', async () => {
@@ -22,6 +30,36 @@ describe('Phase 1 Design System Components', () => {
     const input = screen.getByLabelText('Email');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent('Invalid email');
+  });
+
+  it('keeps the international dialing prefix inside the phone input', () => {
+    render(
+      <CountryPhoneField
+        country="LK"
+        phone=""
+        onCountryChange={vi.fn()}
+        onPhoneChange={vi.fn()}
+        onPhoneBlur={vi.fn()}
+        phoneInputRef={vi.fn()}
+      />,
+    );
+
+    const phoneInput = screen.getByLabelText('Phone Number', { exact: false });
+    expect(phoneInput).toHaveClass('pl-20');
+    expect(phoneInput.parentElement).toHaveClass('relative');
+    expect(phoneInput.parentElement).toHaveTextContent('+94');
+  });
+
+  it('keeps tall modal forms within the viewport and scrollable', () => {
+    render(
+      <Modal isOpen onClose={vi.fn()} title="Create product">
+        <div>Product fields</div>
+      </Modal>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.firstElementChild).toHaveClass('max-h-[calc(100vh-2rem)]');
+    expect(screen.getByText('Product fields').parentElement).toHaveClass('overflow-y-auto');
   });
 
   it('renders ProductCard in LKR with discount and stock status', () => {

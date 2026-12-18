@@ -36,7 +36,7 @@ export function AboutPage() {
             <div className="mt-7 flex flex-wrap items-center gap-5">
               <Link
                 to="/shop"
-                className="inline-flex h-12 items-center rounded-xl bg-neonPinkStrong px-6 text-base font-semibold text-surfaceWhite transition-colors duration-150 hover:bg-[#a51e62]"
+                className="inline-flex h-12 items-center rounded-xl bg-neonPinkStrong px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-[#a51e62]"
               >
                 Explore Mini Car Shop
               </Link>

@@ -69,9 +69,9 @@ export function ProductCard({
               'text-sm font-medium tabular-nums',
               inStock
                 ? product.stock <= 3
-                  ? 'text-amber-700'
-                  : 'text-emerald-700'
-                : 'text-red-700',
+                  ? 'text-amber-700 dark:text-amber-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
+                : 'text-red-700 dark:text-red-400',
             )}
           >
             {inStock ? (product.stock <= 3 ? `Only ${product.stock} left` : 'In stock') : 'Out of stock'}

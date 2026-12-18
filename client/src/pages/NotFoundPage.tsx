@@ -19,7 +19,7 @@ export function NotFoundPage() {
         <div className="mt-6 flex justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex h-11 items-center rounded-xl bg-neonPinkStrong px-5 text-sm font-semibold text-surfaceWhite"
+            className="inline-flex h-11 items-center rounded-xl bg-neonPinkStrong px-5 text-sm font-semibold text-white"
           >
             Back to Home
           </Link>

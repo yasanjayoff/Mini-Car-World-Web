@@ -2,7 +2,7 @@ import multer from 'multer';
 import { ApiError } from '../utils/ApiError.js';
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
 const MAX_FILES_PER_REQUEST = 6;
 
 export const imageUploadMiddleware = multer({

@@ -130,7 +130,7 @@ export function CartPage() {
                       <button
                         type="button"
                         onClick={() => removeItem(line.productId)}
-                        className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-red-700 hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-red-700 hover:underline dark:text-red-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Remove
                       </button>
@@ -141,7 +141,7 @@ export function CartPage() {
             </div>
 
             <div className="lg:col-span-4">
-              <div className="sticky top-24 space-y-5 rounded-2xl border border-charcoal/10 bg-lightGrey/60 p-6">
+              <div className="sticky top-24 space-y-5 rounded-2xl border border-charcoal/10 bg-surfaceWhite/80 p-6 shadow-card backdrop-blur-sm">
                 <h2 className="font-display text-lg font-bold text-charcoal">Order summary</h2>
                 <dl className="space-y-3 text-sm tabular-nums">
                   <div className="flex justify-between">
@@ -151,7 +151,7 @@ export function CartPage() {
                     </dd>
                   </div>
                   {(summary?.discountTotal ?? 0) > 0 && (
-                    <div className="flex justify-between text-emerald-700">
+                    <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                       <dt>Discount savings</dt>
                       <dd className="font-semibold">-{formatLkr(summary!.discountTotal)}</dd>
                     </div>

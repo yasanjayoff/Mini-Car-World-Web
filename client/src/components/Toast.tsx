@@ -4,8 +4,10 @@ import { useToast } from '@/hooks/useToast';
 import { cn } from '@/utils/cn';
 
 const TOAST_STYLES: Record<ToastVariant, string> = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-950',
-  error: 'border-red-200 bg-red-50 text-red-950',
+  success:
+    'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100',
+  error:
+    'border-red-200 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
   info: 'border-softCyan bg-lightGrey text-charcoal',
 };
 

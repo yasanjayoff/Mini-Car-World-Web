@@ -18,6 +18,7 @@ import {
 } from '@/components';
 import { useToast } from '@/hooks/useToast';
 import {
+  adminCreateBrandApi,
   adminCreateProductApi,
   adminDeleteProductApi,
   adminFetchBrandsApi,
@@ -28,8 +29,11 @@ import {
   adminUploadImagesApi,
 } from '@/services/adminApi';
 import type { ApiEnvelope } from '@/services/api';
-import type { ProductDTO } from '@/types/domain';
+import type { BrandDTO, ProductDTO } from '@/types/domain';
 import { formatLkr } from '@/utils/format';
+
+const MAX_IMAGE_FILE_SIZE_BYTES = 4 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 export function AdminProductsPage() {
   const qc = useQueryClient();
@@ -39,6 +43,7 @@ export function AdminProductsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ProductDTO | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProductDTO | null>(null);
+  const [newBrandName, setNewBrandName] = useState('');
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -54,6 +59,7 @@ export function AdminProductsPage() {
   const [colour, setColour] = useState('');
   const [featured, setFeatured] = useState(false);
   const [imageUrl, setImageUrl] = useState('/images/placeholders/diecast-studio.svg');
+  const [imageFileName, setImageFileName] = useState('');
 
   const productsQuery = useQuery({
     queryKey: ['admin-products', q, page],
@@ -69,8 +75,49 @@ export function AdminProductsPage() {
     queryFn: adminFetchManufacturersApi,
   });
 
+  const addBrandMutation = useMutation({
+    mutationFn: (brandName: string) => adminCreateBrandApi({ name: brandName }),
+    onSuccess: (createdBrand) => {
+      qc.setQueryData<BrandDTO[]>(['admin-brands'], (brands) =>
+        [...(brands ?? []), createdBrand].sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setBrand(createdBrand._id);
+      setNewBrandName('');
+      showToast({ variant: 'success', title: 'Brand Added', description: createdBrand.name });
+    },
+    onError: (err: AxiosError<ApiEnvelope<null>>) => {
+      showToast({
+        variant: 'error',
+        title: 'Brand Could Not Be Added',
+        description: err.response?.data?.message || 'Check the brand name and try again.',
+      });
+    },
+  });
+
+  const addBrand = () => {
+    const trimmedName = newBrandName.trim();
+    if (trimmedName.length < 2 || !brandsQuery.data) return;
+
+    const existingBrand = brandsQuery.data?.find(
+      (item) => item.name.trim().toLocaleLowerCase() === trimmedName.toLocaleLowerCase(),
+    );
+    if (existingBrand) {
+      setBrand(existingBrand._id);
+      setNewBrandName('');
+      showToast({
+        variant: 'info',
+        title: 'Existing Brand Selected',
+        description: existingBrand.name,
+      });
+      return;
+    }
+
+    addBrandMutation.mutate(trimmedName);
+  };
+
   const openCreate = () => {
     setEditing(null);
+    setNewBrandName('');
     setName('');
     setDescription('');
     setBrand(brandsQuery.data?.[0]?._id ?? '');
@@ -84,12 +131,14 @@ export function AdminProductsPage() {
     setCondition('New');
     setColour('');
     setFeatured(false);
-    setImageUrl('/images/placeholders/diecast-studio.svg');
+    setImageUrl('');
+    setImageFileName('');
     setModalOpen(true);
   };
 
   const openEdit = (p: ProductDTO) => {
     setEditing(p);
+    setNewBrandName('');
     setName(p.name);
     setDescription(p.description);
     setBrand(p.brand?._id ?? '');
@@ -104,6 +153,7 @@ export function AdminProductsPage() {
     setColour(p.colour);
     setFeatured(p.featured);
     setImageUrl(p.images[0]?.url ?? '/images/placeholders/diecast-studio.svg');
+    setImageFileName('');
     setModalOpen(true);
   };
 
@@ -135,9 +185,12 @@ export function AdminProductsPage() {
 
   const uploadMutation = useMutation({
     mutationFn: adminUploadImagesApi,
-    onSuccess: (urls) => {
-      if (urls[0]) setImageUrl(urls[0].url);
-      showToast({ variant: 'success', title: 'Image uploaded to Cloudinary' });
+    onSuccess: (urls, files) => {
+      if (urls[0]) {
+        setImageUrl(urls[0].url);
+        setImageFileName(Array.from(files)[0]?.name ?? '');
+      }
+      showToast({ variant: 'success', title: 'Product image uploaded' });
     },
     onError: (err: AxiosError<ApiEnvelope<null>>) => {
       showToast({
@@ -147,6 +200,32 @@ export function AdminProductsPage() {
       });
     },
   });
+
+  const handleImageSelection = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+
+    if (file.size > MAX_IMAGE_FILE_SIZE_BYTES) {
+      showToast({
+        variant: 'error',
+        title: 'Image is too large',
+        description: 'Choose an image that is 4 MB or smaller.',
+      });
+      return;
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      showToast({
+        variant: 'error',
+        title: 'Unsupported image format',
+        description: 'Choose a JPEG, PNG, or WebP image.',
+      });
+      return;
+    }
+
+    uploadMutation.mutate([file]);
+  };
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
@@ -164,7 +243,7 @@ export function AdminProductsPage() {
       condition,
       colour,
       featured,
-      images: [{ url: imageUrl, alt: name }],
+      images: imageUrl ? [{ url: imageUrl, alt: name }] : [],
     });
   };
 
@@ -227,7 +306,7 @@ export function AdminProductsPage() {
                     type="button"
                     onClick={() => setDeleteTarget(p)}
                     aria-label={`Delete ${p.name}`}
-                    className="rounded-lg p-1.5 text-red-700 hover:bg-red-50"
+                    className="rounded-lg p-1.5 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -257,27 +336,65 @@ export function AdminProductsPage() {
             <Input
               label="Product Name"
               required
+              minLength={2}
+              maxLength={160}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <Input
               label="Model Represented"
               required
+              minLength={1}
+              maxLength={160}
               value={modelRepresented}
               onChange={(e) => setModelRepresented(e.target.value)}
             />
             <Select
               label="Category"
+              required
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               options={(categoriesQuery.data ?? []).map((c) => ({ label: c.name, value: c._id }))}
             />
-            <Select
-              label="Die-Cast Brand"
-              value={brand}
-              onChange={(e) => setBrand(e.target.value)}
-              options={(brandsQuery.data ?? []).map((b) => ({ label: b.name, value: b._id }))}
-            />
+            <div className="space-y-3">
+              <Select
+                label="Die-Cast Brand"
+                required
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                options={(brandsQuery.data ?? []).map((b) => ({ label: b.name, value: b._id }))}
+              />
+              <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                <Input
+                  label="Or add a new die-cast brand"
+                  minLength={2}
+                  maxLength={80}
+                  value={newBrandName}
+                  onChange={(e) => setNewBrandName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addBrand();
+                    }
+                  }}
+                  placeholder="Type a brand name"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  isLoading={addBrandMutation.isPending}
+                  disabled={
+                    newBrandName.trim().length < 2 ||
+                    !brandsQuery.data ||
+                    addBrandMutation.isPending
+                  }
+                  onClick={addBrand}
+                  leftIcon={<Plus className="h-4 w-4" />}
+                >
+                  Add Brand
+                </Button>
+              </div>
+            </div>
             <Select
               label="Vehicle Manufacturer"
               value={vehicleManufacturer}
@@ -300,12 +417,15 @@ export function AdminProductsPage() {
               label="Price (LKR)"
               type="number"
               required
+              min={0}
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
             <Input
               label="Discount (%)"
               type="number"
+              min={0}
+              max={95}
               value={discountPercent}
               onChange={(e) => setDiscountPercent(e.target.value)}
             />
@@ -313,6 +433,7 @@ export function AdminProductsPage() {
               label="Stock"
               type="number"
               required
+              min={0}
               value={stock}
               onChange={(e) => setStock(e.target.value)}
             />
@@ -339,32 +460,44 @@ export function AdminProductsPage() {
               </label>
             </div>
           </div>
-
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              label="Primary Image URL"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-            />
-            <div className="flex flex-col justify-end">
-              <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-charcoal/20 px-4 text-xs font-semibold hover:bg-lightGrey">
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium text-charcoal">Product Image</p>
+                <p className="mt-1 text-xs text-mutedInk">JPEG, PNG, or WebP · 4 MB maximum</p>
+              </div>
+              <label className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-charcoal/20 px-4 text-xs font-semibold hover:bg-lightGrey">
                 <Upload className="h-4 w-4" />
-                {uploadMutation.isPending ? 'Uploading...' : 'Upload to Cloudinary'}
+                {uploadMutation.isPending ? 'Uploading...' : 'Choose Image'}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   className="hidden"
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                    if (e.target.files?.length) uploadMutation.mutate(e.target.files);
-                  }}
+                  aria-label="Choose product image"
+                  disabled={uploadMutation.isPending}
+                  onChange={handleImageSelection}
                 />
               </label>
+            </div>
+            <div className="flex flex-col justify-center gap-2">
+              {imageFileName && (
+                <p className="truncate text-sm text-mutedInk">Uploaded: {imageFileName}</p>
+              )}
+              {imageUrl && (
+                <img
+                  src={imageUrl}
+                  alt={`Product image preview for ${name || 'new product'}`}
+                  className="h-28 w-28 rounded-lg border border-charcoal/10 object-cover"
+                />
+              )}
             </div>
           </div>
 
           <Textarea
             label="Description"
             required
+            minLength={5}
+            maxLength={10000}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />

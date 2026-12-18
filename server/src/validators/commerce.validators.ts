@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fullName, internationalPhone } from './auth.validators.js';
 
 export const cartQuoteSchema = z.object({
   items: z
@@ -26,9 +27,9 @@ export const wishlistToggleSchema = z.object({
 
 export const createOrderSchema = z.object({
   deliveryAddress: z.object({
-    fullName: z.string().trim().min(2, 'Full name is required').max(100),
+    fullName,
     email: z.string().trim().email('Valid email is required'),
-    phone: z.string().trim().min(7, 'Phone number is required').max(25),
+    phone: internationalPhone,
     line1: z.string().trim().min(4, 'Delivery address is required').max(200),
     city: z.string().trim().min(2, 'City is required').max(80),
     postalCode: z.string().trim().min(3, 'Postal code is required').max(20),

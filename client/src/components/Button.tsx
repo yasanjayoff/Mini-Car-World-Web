@@ -16,13 +16,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-neonPinkStrong text-surfaceWhite hover:bg-[#a51e62] active:bg-[#8f1853] disabled:bg-pastelPink disabled:text-charcoal/70',
+    'bg-neonPinkStrong text-white hover:bg-[#a51e62] active:bg-[#8f1853] disabled:bg-pastelPink disabled:text-charcoal/70 dark:disabled:bg-lightGrey dark:disabled:text-mutedInk',
   secondary:
-    'bg-obsidian text-surfaceWhite hover:bg-obsidianElevated active:bg-charcoal disabled:opacity-60',
+    'bg-obsidian text-white hover:bg-obsidianElevated active:bg-charcoal dark:bg-charcoal dark:text-surfaceWhite dark:hover:bg-charcoal/90 disabled:opacity-60',
   outline:
     'border border-charcoal/20 bg-surfaceWhite text-charcoal hover:border-charcoal/40 hover:bg-lightGrey disabled:opacity-60',
   ghost: 'bg-transparent text-charcoal hover:bg-lightGrey disabled:opacity-60',
-  danger: 'bg-red-600 text-surfaceWhite hover:bg-red-700 active:bg-red-800 disabled:opacity-60',
+  danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 disabled:opacity-60',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -55,7 +55,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || isLoading}
       className={cn(
-        'inline-flex items-center justify-center font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neonPinkStrong focus-visible:ring-offset-2 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neonPinkStrong focus-visible:ring-offset-2 focus-visible:ring-offset-surfaceWhite disabled:cursor-not-allowed',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,

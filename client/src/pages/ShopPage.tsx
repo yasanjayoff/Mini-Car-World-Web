@@ -187,7 +187,7 @@ export function ShopPage() {
           <div
             role="tablist"
             aria-label="Filter by scale"
-            className="inline-flex flex-wrap gap-1 rounded-xl border border-charcoal/10 bg-lightGrey p-1 tabular-nums"
+            className="inline-flex flex-wrap gap-1 rounded-xl border border-charcoal/10 bg-surfaceWhite/60 p-1 tabular-nums backdrop-blur-sm"
           >
             {SCALE_OPTIONS.map((opt) => {
               const selected = scale === opt.value;

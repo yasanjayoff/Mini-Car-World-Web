@@ -69,7 +69,7 @@ cp client/.env.example client/.env
 ```
 
 - If you have local MongoDB or MongoDB Atlas, set `MONGODB_URI` and keep `USE_IN_MEMORY_DB=false`.
-- If MongoDB is not installed locally, set `USE_IN_MEMORY_DB=true` in `server/.env` during `NODE_ENV=development` to automatically boot an in-memory MongoDB instance pre-seeded with catalog products, verified real cars, articles, FAQs, and the dev administrator account from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+- If MongoDB is not installed locally, set `USE_IN_MEMORY_DB=true` in `server/.env` during `NODE_ENV=development` to automatically boot an in-memory MongoDB instance pre-seeded with catalog products, verified real cars, articles, and FAQs. An admin is initialized only when `ADMIN_PASSWORD` is configured.
 
 ### 2. Install Dependencies
 
@@ -85,6 +85,8 @@ cd server
 npm run seed
 npm run seed:admin
 ```
+
+Set `ADMIN_EMAIL=yasandew15@gmail.com` and choose a strong `ADMIN_PASSWORD` in the ignored `server/.env` before running `npm run seed:admin`. Admin initialization is idempotent and preserves any existing account at that email; it does not reset passwords or promote an existing customer.
 
 ### 4. Run Backend & Frontend Concurrently
 

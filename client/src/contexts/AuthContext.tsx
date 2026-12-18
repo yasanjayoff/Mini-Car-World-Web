@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { fetchCurrentUser, logoutApi } from '@/services/authApi';
 import type { AuthUser } from '@/services/authApi';
+import { AUTH_SESSION_EXPIRED_EVENT } from '@/services/api';
 import { AuthContext } from './authContextDef';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -27,6 +28,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const clearExpiredSession = () => setUser(null);
+    window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, clearExpiredSession);
+    return () => window.removeEventListener(AUTH_SESSION_EXPIRED_EVENT, clearExpiredSession);
   }, []);
 
   const logout = useCallback(async () => {

@@ -19,6 +19,7 @@ import {
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import logoMark from '@/assets/brand/logo-mark.svg';
+import { ThemeToggle } from '@/components';
 import { cn } from '@/utils/cn';
 
 const ADMIN_NAV = [
@@ -41,26 +42,26 @@ export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-lightGrey text-charcoal">
+    <div className="flex min-h-screen bg-lightGrey text-charcoal dark:bg-canvasBase">
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col bg-obsidian text-surfaceWhite transition-transform duration-200 lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col bg-obsidian text-white transition-transform duration-200 dark:border-r dark:border-white/10 lg:static lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex items-center justify-between border-b border-surfaceWhite/10 px-4 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
           <Link to="/admin" className="flex items-center gap-2.5">
             <img src={logoMark} alt="Mini Car World" className="h-8 w-8 rounded-full" />
             <div>
               <p className="font-display text-sm font-bold">MCW Admin</p>
-              <p className="text-sm text-surfaceWhite/60">Control Center</p>
+              <p className="text-sm text-white/60">Control Center</p>
             </div>
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close admin sidebar"
-            className="rounded-lg p-1 text-surfaceWhite/70 hover:bg-surfaceWhite/10 lg:hidden"
+            className="rounded-lg p-1 text-white/70 hover:bg-white/10 lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -79,8 +80,8 @@ export function AdminLayout() {
                   cn(
                     'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150',
                     isActive
-                      ? 'bg-neonPinkStrong text-surfaceWhite'
-                      : 'text-surfaceWhite/75 hover:bg-surfaceWhite/10 hover:text-surfaceWhite',
+                      ? 'bg-neonPinkStrong text-white'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white',
                   )
                 }
               >
@@ -91,10 +92,10 @@ export function AdminLayout() {
           })}
         </nav>
 
-        <div className="border-t border-surfaceWhite/10 p-3">
+        <div className="border-t border-white/10 p-3">
           <Link
             to="/"
-            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-surfaceWhite/80 transition-colors hover:bg-surfaceWhite/10 hover:text-surfaceWhite"
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" /> Return to Storefront
           </Link>
@@ -116,9 +117,12 @@ export function AdminLayout() {
               Mini Car World Administration
             </span>
           </div>
-          <Link to="/" className="text-sm font-semibold text-neonPinkText hover:underline">
-            View Live Site →
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link to="/" className="text-sm font-semibold text-neonPinkText hover:underline">
+              View Live Site →
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">

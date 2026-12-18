@@ -89,15 +89,28 @@ export async function register(req: Request, res: Response): Promise<void> {
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   // Role is always forced to 'customer' on public registration
-  const user = await User.create({
-    name,
-    email: normalizedEmail,
-    phone,
-    passwordHash,
-    role: 'customer',
-    isActive: true,
-    tokenVersion: 0,
-  });
+  let user;
+  try {
+    user = await User.create({
+      name,
+      email: normalizedEmail,
+      phone,
+      passwordHash,
+      role: 'customer',
+      isActive: true,
+      tokenVersion: 0,
+    });
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 11000
+    ) {
+      throw new ApiError(409, 'An account with this email already exists');
+    }
+    throw error;
+  }
 
   const accessToken = signAccessToken({
     id: user._id.toString(),

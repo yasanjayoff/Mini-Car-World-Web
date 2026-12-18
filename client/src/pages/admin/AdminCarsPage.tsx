@@ -151,6 +151,22 @@ export function AdminCarsPage() {
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
+    if (yearEnd && Number(yearEnd) < Number(yearStart)) {
+      showToast({
+        variant: 'error',
+        title: 'Invalid production years',
+        description: 'The end year must be the same as or later than the start year.',
+      });
+      return;
+    }
+    if (Boolean(sourceTitle.trim()) !== Boolean(sourceUrl.trim())) {
+      showToast({
+        variant: 'error',
+        title: 'Incomplete source',
+        description: 'Enter both the cited source title and its URL.',
+      });
+      return;
+    }
     const sources =
       sourceTitle.trim() && sourceUrl.trim()
         ? [
@@ -282,7 +298,7 @@ export function AdminCarsPage() {
                     type="button"
                     onClick={() => setDeleteTarget(c)}
                     aria-label={`Delete ${c.model}`}
-                    className="rounded-lg p-1.5 text-red-700 hover:bg-red-50"
+                    className="rounded-lg p-1.5 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -311,6 +327,7 @@ export function AdminCarsPage() {
           <div className="grid gap-3 sm:grid-cols-3">
             <Select
               label="Manufacturer"
+              required
               value={manufacturer}
               onChange={(e) => setManufacturer(e.target.value)}
               options={(mfgQuery.data ?? []).map((m) => ({ label: m.name, value: m._id }))}
@@ -318,12 +335,16 @@ export function AdminCarsPage() {
             <Input
               label="Model"
               required
+              minLength={1}
+              maxLength={120}
               value={model}
               onChange={(e) => setModel(e.target.value)}
             />
             <Input
               label="Generation"
               required
+              minLength={1}
+              maxLength={120}
               value={generation}
               onChange={(e) => setGeneration(e.target.value)}
             />
@@ -331,18 +352,24 @@ export function AdminCarsPage() {
               label="Year Start"
               type="number"
               required
+              min={1900}
+              max={2035}
               value={yearStart}
               onChange={(e) => setYearStart(e.target.value)}
             />
             <Input
               label="Year End (blank = Present)"
               type="number"
+              min={Number(yearStart)}
+              max={2035}
               value={yearEnd}
               onChange={(e) => setYearEnd(e.target.value)}
             />
             <Input
               label="Category"
               required
+              minLength={2}
+              maxLength={80}
               value={vehicleCategory}
               onChange={(e) => setVehicleCategory(e.target.value)}
             />
@@ -351,6 +378,8 @@ export function AdminCarsPage() {
           <Textarea
             label="Overview"
             required
+            minLength={10}
+            maxLength={10000}
             value={overview}
             onChange={(e) => setOverview(e.target.value)}
           />
@@ -364,12 +393,14 @@ export function AdminCarsPage() {
             <Input
               label="Max Power (hp)"
               type="number"
+              min={0}
               value={maxPowerHp}
               onChange={(e) => setMaxPowerHp(e.target.value)}
             />
             <Input
               label="Max Torque (Nm)"
               type="number"
+              min={0}
               value={maxTorqueNm}
               onChange={(e) => setMaxTorqueNm(e.target.value)}
             />
@@ -377,18 +408,21 @@ export function AdminCarsPage() {
               label="0–100 km/h (sec)"
               type="number"
               step="0.1"
+              min={0}
               value={zeroToHundredSec}
               onChange={(e) => setZeroToHundredSec(e.target.value)}
             />
             <Input
               label="Top Speed (km/h)"
               type="number"
+              min={0}
               value={topSpeedKmh}
               onChange={(e) => setTopSpeedKmh(e.target.value)}
             />
             <Input
               label="Kerb Weight (kg)"
               type="number"
+              min={0}
               value={kerbWeightKg}
               onChange={(e) => setKerbWeightKg(e.target.value)}
             />
@@ -408,12 +442,14 @@ export function AdminCarsPage() {
             <Input
               label="Cited Source Title"
               placeholder="e.g. BMW Group PressClub"
+              maxLength={200}
               value={sourceTitle}
               onChange={(e) => setSourceTitle(e.target.value)}
             />
             <Input
               label="Cited Source URL"
               type="url"
+              maxLength={2048}
               placeholder="https://www.press.bmwgroup.com"
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}

@@ -30,9 +30,11 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitted, isValid, touchedFields },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
     defaultValues: { rememberMe: false },
   });
 
@@ -80,6 +82,7 @@ export function LoginPage() {
               autoComplete="email"
               {...register('email')}
               error={errors.email?.message}
+              success={Boolean(touchedFields.email && !errors.email)}
             />
             <Input
               label="Password"
@@ -88,6 +91,7 @@ export function LoginPage() {
               autoComplete="current-password"
               {...register('password')}
               error={errors.password?.message}
+              success={Boolean(touchedFields.password && !errors.password)}
             />
 
             <div className="flex items-center justify-between">
@@ -106,6 +110,7 @@ export function LoginPage() {
               size="lg"
               className="w-full"
               isLoading={mutation.isPending}
+              disabled={mutation.isPending || (isSubmitted && !isValid)}
             >
               Sign In
             </Button>

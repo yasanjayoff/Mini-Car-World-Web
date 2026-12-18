@@ -1,6 +1,10 @@
 import { z } from 'zod';
+import {
+  isSupportedCountry,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js';
 
-const strongPassword = z
+export const strongPassword = z
   .string()
   .min(8, 'Password must be at least 8 characters')
   .max(100)
@@ -9,17 +13,93 @@ const strongPassword = z
   .regex(/[0-9]/, 'Password must contain at least one number')
   .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character');
 
+export const fullName = z
+  .string()
+  .trim()
+  .min(2, 'Full name must be at least 2 characters')
+  .max(100, 'Full name must be at most 100 characters')
+  .regex(
+    /^\p{L}[\p{L}\p{M}]*(?:[ '-]\p{L}[\p{L}\p{M}]*)*$/u,
+    'Use letters, spaces, hyphens, or apostrophes only',
+  );
+
+export const internationalPhone = z
+  .string()
+  .trim()
+  .transform((phone, ctx) => {
+    const parsedPhone = parsePhoneNumberFromString(phone);
+    if (!parsedPhone?.isValid()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Enter a valid international phone number',
+      });
+      return z.NEVER;
+    }
+    return parsedPhone.number;
+  });
+
+const gmailAddress = z
+  .string()
+  .trim()
+  .email('Please provide a valid email address')
+  .refine((email) => email.toLowerCase().endsWith('@gmail.com'), 'Use a Gmail address')
+  .transform((email) => email.toLowerCase());
+
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(2, 'Full name is required').max(100),
-    email: z.string().trim().email('Please provide a valid email address'),
-    phone: z.string().trim().min(7, 'Phone number is required').max(25),
+    name: fullName,
+    email: gmailAddress,
+    country: z.string().default('LK'),
+    phone: z.string().trim().min(1, 'Phone number is required'),
     password: strongPassword,
     confirmPassword: z.string(),
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
+  .superRefine((data, ctx) => {
+    if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Passwords do not match',
+        path: ['confirmPassword'],
+      });
+    }
+
+    if (!isSupportedCountry(data.country)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Select a valid country',
+        path: ['country'],
+      });
+      return;
+    }
+
+    const phoneNumber = parsePhoneNumberFromString(data.phone, data.country);
+    if (!phoneNumber?.isValid()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Enter a valid phone number for the selected country',
+        path: ['phone'],
+      });
+    }
+  })
+  .transform((data, ctx) => {
+    if (!isSupportedCountry(data.country)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Select a valid country',
+        path: ['country'],
+      });
+      return z.NEVER;
+    }
+    const phoneNumber = parsePhoneNumberFromString(data.phone, data.country);
+    if (!phoneNumber?.isValid()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Enter a valid phone number for the selected country',
+        path: ['phone'],
+      });
+      return z.NEVER;
+    }
+    return { ...data, phone: phoneNumber.number };
   });
 
 export const loginSchema = z.object({
@@ -43,8 +123,8 @@ export const resetPasswordSchema = z
   });
 
 export const updateProfileSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  phone: z.string().trim().min(7).max(25),
+  name: fullName,
+  phone: internationalPhone,
 });
 
 export const changePasswordSchema = z
@@ -61,7 +141,7 @@ export const changePasswordSchema = z
 export const addressSchema = z.object({
   label: z.string().trim().min(1).max(40).default('Home'),
   fullName: z.string().trim().min(2).max(100),
-  phone: z.string().trim().min(7).max(25),
+  phone: internationalPhone,
   line1: z.string().trim().min(4).max(200),
   line2: z.string().trim().max(200).optional().default(''),
   city: z.string().trim().min(2).max(80),

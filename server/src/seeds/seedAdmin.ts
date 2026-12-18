@@ -1,38 +1,35 @@
-import bcrypt from 'bcryptjs';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { env } from '../config/env.js';
-import { User } from '../models/User.js';
+import { ensureAdminAccount } from '../services/adminBootstrap.js';
 
 async function run(): Promise<void> {
-  await connectDB();
-
-  const email = env.ADMIN_EMAIL.toLowerCase();
-  const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 12);
-
-  const existing = await User.findOne({ email });
-  if (existing) {
-    existing.name = env.ADMIN_NAME;
-    existing.role = 'admin';
-    existing.isActive = true;
-    existing.passwordHash = passwordHash;
-    await existing.save();
-    console.info(`[AdminSeed] Updated admin user: ${email}`);
-  } else {
-    await User.create({
+  try {
+    await connectDB();
+    const result = await ensureAdminAccount({
       name: env.ADMIN_NAME,
-      email,
-      passwordHash,
-      phone: '+94 11 000 0000',
-      role: 'admin',
-      isActive: true,
+      email: env.ADMIN_EMAIL,
+      password: env.ADMIN_PASSWORD,
     });
-    console.info(`[AdminSeed] Created admin user: ${email}`);
-  }
 
-  await disconnectDB();
+    if (result.status === 'missing-password') {
+      throw new Error('Set ADMIN_PASSWORD in server/.env before initializing the admin account.');
+    }
+    if (result.status === 'existing-account') {
+      throw new Error(
+        'The configured admin email belongs to a non-admin account; its credentials and role were preserved.',
+      );
+    }
+    console.info(
+      result.status === 'created'
+        ? '[AdminSeed] Admin account initialized.'
+        : '[AdminSeed] Existing admin account preserved.',
+    );
+  } finally {
+    await disconnectDB();
+  }
 }
 
-run().catch((err) => {
-  console.error('[AdminSeed] Failed:', err);
-  process.exit(1);
+run().catch(() => {
+  console.error('[AdminSeed] Failed. Check server configuration and database availability.');
+  process.exitCode = 1;
 });

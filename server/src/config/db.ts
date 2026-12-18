@@ -20,6 +20,23 @@ export async function connectDB(): Promise<void> {
     memoryServer = await MemServer.create();
     uri = memoryServer.getUri();
     console.info('[DB] Started in-memory MongoDB for local development.');
+  } else {
+    try {
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
+      console.info('[DB] Connected to MongoDB.');
+      return;
+    } catch (error) {
+      if (env.NODE_ENV === 'production') {
+        throw error;
+      }
+
+      const { MongoMemoryServer: MemServer } = await import('mongodb-memory-server');
+      memoryServer = await MemServer.create();
+      uri = memoryServer.getUri();
+      await mongoose.connect(uri);
+      console.warn('[DB] Atlas/local MongoDB unavailable; started in-memory MongoDB for development.');
+      return;
+    }
   }
 
   await mongoose.connect(uri);

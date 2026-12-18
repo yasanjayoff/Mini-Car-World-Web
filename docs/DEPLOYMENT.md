@@ -28,7 +28,7 @@ Copy `server/.env.example` to `server/.env` and configure:
 - `SERVER_PUBLIC_URL=https://yourdomain.lk` *(or your API subdomain if separated)*
 - `CLIENT_PUBLIC_URL=https://yourdomain.lk`
 - `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`: 32+ random high-entropy characters each
-- `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`: Used solely by `npm run seed:admin`
+- `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`: Server-only bootstrap credentials used by `npm run seed:admin`. Set a strong `ADMIN_PASSWORD` in `server/.env`; leave it blank in example files.
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
 - `PAYHERE_MODE=live` *(or `sandbox` for staging)*
@@ -70,7 +70,7 @@ npm run seed:admin
 npm start
 ```
 
-> **Important Security Note**: Never expose or commit `.env` files, and rotate `ADMIN_PASSWORD` immediately after initial login or store it in a secrets manager.
+> **Important Security Note**: Never expose or commit `.env` files. Admin initialization hashes the password and does not overwrite existing account credentials or roles; use a separate secure password-update process when rotating it.
 
 ---
 

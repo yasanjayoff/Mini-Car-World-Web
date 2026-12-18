@@ -58,7 +58,14 @@ export function AdminCategoriesPage() {
             }}
             className="grid gap-3 sm:grid-cols-3"
           >
-            <Input label="Name" required value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              label="Name"
+              required
+              minLength={2}
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
             <Input
               label="Description"
               value={description}
@@ -88,7 +95,7 @@ export function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteId(c._id)}
-                  className="text-red-700 hover:text-red-900"
+                  className="text-red-700 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
                   aria-label={`Delete ${c.name}`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -155,10 +162,16 @@ export function AdminBrandsPage() {
             <Input
               label="Brand Name"
               required
+              minLength={2}
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-            <Input label="Country" value={country} onChange={(e) => setCountry(e.target.value)} />
+            <Input
+              label="Country"
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+            />
             <div className="flex items-end">
               <Button type="submit" variant="primary" isLoading={createMut.isPending}>
                 Add Brand
@@ -178,7 +191,7 @@ export function AdminBrandsPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteId(b._id)}
-                  className="text-red-700"
+                  className="text-red-700 dark:text-red-400"
                   aria-label={`Delete ${b.name}`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -248,12 +261,16 @@ export function AdminManufacturersPage() {
             <Input
               label="Manufacturer Name"
               required
+              minLength={2}
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <Input
               label="Country"
               required
+              minLength={2}
+              maxLength={80}
               value={country}
               onChange={(e) => setCountry(e.target.value)}
             />
@@ -276,7 +293,7 @@ export function AdminManufacturersPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteId(m._id)}
-                  className="text-red-700"
+                  className="text-red-700 dark:text-red-400"
                   aria-label={`Delete ${m.name}`}
                 >
                   <Trash2 className="h-4 w-4" />

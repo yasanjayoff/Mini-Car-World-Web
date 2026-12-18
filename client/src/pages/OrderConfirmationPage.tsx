@@ -56,7 +56,7 @@ export function OrderConfirmationPage() {
 
         <Card className="space-y-6">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div>
@@ -115,7 +115,7 @@ export function OrderConfirmationPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               to={`/account/orders/${order._id}`}
-              className="inline-flex h-10 items-center rounded-xl bg-neonPinkStrong px-4 text-sm font-semibold text-surfaceWhite"
+              className="inline-flex h-10 items-center rounded-xl bg-neonPinkStrong px-4 text-sm font-semibold text-white"
             >
               Track Order
             </Link>

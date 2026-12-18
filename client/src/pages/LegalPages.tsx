@@ -39,12 +39,12 @@ function LegalShell({
 
       <SectionHeading eyebrow="Legal & Compliance" title={title} subtitle={description} />
 
-      <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+      <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-100">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="warning">Draft — Subject to Legal Review</Badge>
           <span className="font-semibold">Pre-Launch Compliance Notice</span>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
+        <p className="mt-1.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200/90">
           This policy template is drafted for initial development and must be reviewed and approved
           by qualified legal counsel prior to commercial launch in Sri Lanka or international
           markets. Document version reviewed: {lastReviewed}.

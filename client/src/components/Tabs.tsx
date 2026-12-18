@@ -27,7 +27,7 @@ export function Tabs({ items, defaultTabId }: TabsProps) {
       <div
         role="tablist"
         aria-label="Content sections"
-        className="inline-flex flex-wrap gap-1 rounded-xl border border-charcoal/10 bg-lightGrey p-1"
+        className="inline-flex flex-wrap gap-1 rounded-xl border border-charcoal/10 bg-surfaceWhite/60 p-1 backdrop-blur-sm"
       >
         {items.map((item) => {
           const isSelected = item.id === activeTab.id;

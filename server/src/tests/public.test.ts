@@ -3,7 +3,9 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
+import { Product } from '../models/index.js';
 import { seedDatabase } from '../seeds/seedDatabase.js';
+import { createTestProduct } from './helpers.js';
 
 describe('Phase 2 Public REST API', () => {
   let mongod: MongoMemoryServer;
@@ -13,6 +15,25 @@ describe('Phase 2 Public REST API', () => {
     mongod = await MongoMemoryServer.create();
     await mongoose.connect(mongod.getUri());
     await seedDatabase();
+    expect(await Product.countDocuments()).toBe(0);
+    await createTestProduct({
+      slug: 'public-porsche-test-product',
+      name: 'Public Porsche Miniature',
+      scale: '1:18',
+      price: 18000,
+    });
+    await createTestProduct({
+      slug: 'public-bmw-test-product',
+      name: 'Public BMW Miniature',
+      scale: '1:18',
+      price: 12000,
+    });
+    await createTestProduct({
+      slug: 'public-toyota-test-product',
+      name: 'Public Toyota Miniature',
+      scale: '1:64',
+      price: 3000,
+    });
   });
 
   afterAll(async () => {
@@ -20,7 +41,7 @@ describe('Phase 2 Public REST API', () => {
     await mongod.stop();
   });
 
-  it('lists seeded products with server-side pagination, filtering, and sorting', async () => {
+  it('lists admin-created products with server-side pagination, filtering, and sorting', async () => {
     const res = await request(app).get('/api/products?scale=1:18&sort=price_asc&limit=5');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -35,9 +56,9 @@ describe('Phase 2 Public REST API', () => {
   });
 
   it('fetches single product details by slug and returns 404 for missing slug', async () => {
-    const okRes = await request(app).get('/api/products/porsche-911-gt3-rs-mcw-118');
+    const okRes = await request(app).get('/api/products/public-porsche-test-product');
     expect(okRes.status).toBe(200);
-    expect(okRes.body.data.product.slug).toBe('porsche-911-gt3-rs-mcw-118');
+    expect(okRes.body.data.product.slug).toBe('public-porsche-test-product');
 
     const missRes = await request(app).get('/api/products/does-not-exist-slug');
     expect(missRes.status).toBe(404);

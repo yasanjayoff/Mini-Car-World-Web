@@ -4,6 +4,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
+import { createTestProduct } from './helpers.js';
 import {
   ArticleCategory,
   AuditLog,
@@ -62,7 +63,7 @@ describe('Phase 7 Admin Dashboard REST API', () => {
   it('loads dashboard KPIs and creates/edits/deletes products and categories with audit log', async () => {
     const dash = await request(app).get('/api/admin/dashboard?days=14').set('Cookie', adminCookies);
     expect(dash.status).toBe(200);
-    expect(dash.body.data.kpis.totalProducts).toBeGreaterThanOrEqual(12);
+    expect(dash.body.data.kpis.totalProducts).toBe(0);
 
     const cat = await ProductCategory.findOne().lean();
     const brand = await Brand.findOne().lean();
@@ -135,17 +136,25 @@ describe('Phase 7 Admin Dashboard REST API', () => {
         title: 'Sanitized Collector Guide',
         excerpt: 'Testing server-side HTML sanitization for blog posts.',
         contentHtml: '<h2>Guide</h2><script>alert(1)</script><p>Safe text</p>',
+        featuredImage: 'https://images.example.com/collector-guide.png',
         category: artCat!._id.toString(),
         status: 'published',
       });
     expect(artRes.status).toBe(201);
+    expect(artRes.body.data.featuredImage).toBe(
+      'https://images.example.com/collector-guide.png',
+    );
     expect(artRes.body.data.contentHtml).not.toContain('<script>');
     expect(artRes.body.data.contentHtml).toContain('Safe text');
   });
 
   it('restores stock once when admin cancels an order and rejects invalid upload payloads', async () => {
-    const prod = await Product.findOne({ slug: 'bmw-m3-e30-118' }).lean();
-    const initialStock = prod!.stock;
+    const prod = await createTestProduct({
+      slug: 'bmw-m3-e30-118',
+      name: 'Admin Order Test Miniature',
+      stock: 3,
+    });
+    const initialStock = prod.stock;
 
     const cust = await User.create({
       name: 'Order Customer',
@@ -154,22 +163,22 @@ describe('Phase 7 Admin Dashboard REST API', () => {
       phone: '+94771234567',
     });
 
-    await Product.updateOne({ _id: prod!._id }, { $inc: { stock: -1 } });
+    await Product.updateOne({ _id: prod._id }, { $inc: { stock: -1 } });
     const order = await Order.create({
       orderRef: 'MCW-2026-999111',
       customer: cust._id,
       items: [
         {
-          product: prod!._id,
-          name: prod!.name,
-          slug: prod!.slug,
+          product: prod._id,
+          name: prod.name,
+          slug: prod.slug,
           image: '/x.jpg',
-          scale: prod!.scale,
-          unitPrice: prod!.price,
+          scale: prod.scale,
+          unitPrice: prod.price,
           discountPercent: 0,
-          finalUnitPrice: prod!.price,
+          finalUnitPrice: prod.price,
           quantity: 1,
-          lineTotal: prod!.price,
+          lineTotal: prod.price,
         },
       ],
       deliveryAddress: {
@@ -180,10 +189,10 @@ describe('Phase 7 Admin Dashboard REST API', () => {
         city: 'Colombo',
         postalCode: '00100',
       },
-      subtotal: prod!.price,
+      subtotal: prod.price,
       deliveryFee: 0,
       discountTotal: 0,
-      total: prod!.price,
+      total: prod.price,
       paymentMethod: 'cod',
       paymentStatus: 'Unpaid',
       orderStatus: 'Pending',
@@ -196,7 +205,7 @@ describe('Phase 7 Admin Dashboard REST API', () => {
       .send({ orderStatus: 'Cancelled' });
     expect(cancelRes.status).toBe(200);
 
-    const afterCancel = await Product.findById(prod!._id).lean();
+    const afterCancel = await Product.findById(prod._id).lean();
     expect(afterCancel!.stock).toBe(initialStock);
 
     // Reject fake PNG disguised file
@@ -209,5 +218,16 @@ describe('Phase 7 Admin Dashboard REST API', () => {
         contentType: 'image/png',
       });
     expect(badUpload.status).toBe(400);
+
+    const oversizedUpload = await request(app)
+      .post('/api/admin/upload')
+      .set('Cookie', adminCookies)
+      .set('X-CSRF-Token', adminCsrf)
+      .attach('images', Buffer.alloc(4 * 1024 * 1024 + 1), {
+        filename: 'oversized.png',
+        contentType: 'image/png',
+      });
+    expect(oversizedUpload.status).toBe(413);
+    expect(oversizedUpload.body.message).toContain('4 MB or smaller');
   });
 });
